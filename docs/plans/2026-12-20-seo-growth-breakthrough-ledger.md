@@ -1,7 +1,7 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 1.6
+- **当前版本：** 1.7
 - **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.1-auspicious-2027`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
@@ -72,7 +72,8 @@
 | CONT-004 | *Best Days to Start a Business or Sign a Contract in 2027* | 抢 2027 开业/签约窗口 → 链向 `/auspicious-dates-2027/business-opening`、`/auspicious-dates-2027/signing-contracts` 与 `/daily-almanac` | P1 | 已完成 | 站长已上传发布；公网 `/articles/best-days-start-business-sign-contract-2027` 实测 HTTP 200（单 H1、表格与分享图正常，含非法律/投资建议声明）并纳入站点地图 |
 | CONT-005 | *What Is BaZi (Four Pillars)? A Calm Beginner's Guide* | 拉动目前 0 使用的 `/birth-chart-reading` | P1 | 已完成 | 站长已上传发布；公网 `/articles/what-is-bazi-four-pillars-beginners-guide` 实测 HTTP 200（单 H1、表格与分享图正常）并纳入站点地图 |
 | CONT-006 | *The 12,700-Character Matrix Behind Zhuge Shensuan (Origin & Stride-384 Research)* | 基于 `docs/research/zhuge-origin-research.md` 改写官网旗舰考据长文，并拆出 `r/iching` 与极客社区讨论帖（待 Reddit 养号达标后发）→ 链向 `/ask-oracle` 与 `/oracle-signs/24` | P1 | 待开始 | 原创长文已上传公网 HTTP 200，且完成社区合规版草稿供站长发布 |
-| CONT-007 | *Confusing Chinese Almanac Terms Explained (解除, 破土 vs 动土, 沐浴 & More)* | 分两步推进：① **先考据写稿讨论**：逐一翻出 `data/content/huangli_terms_en.json` 中暂隐藏的 **19 个黄历古语**（`求嗣`、`塑绘`、`齐醮`、`斋醮`、`沐浴`、`酬神`、`造庙`、`祀灶`、`谢土`、`出火`、`纳婿`、`进人口`、`普渡`、`安香`、`解除`、`塞穴`、`见贵`、`分居`、`断蚁`）及 `破土 vs 动土`、`馀事勿取`、`入宅 vs 移徙` 等易误译词，产出考据笔记、官网长文与 `r/ChineseLanguage` / `r/taoism` 探讨帖 → 链向 `/daily-almanac` 与 `/auspicious-dates-2027`；② **后择优回填产品**：考据成熟且核对合规边界（如 `求嗣`/`分居` 仍保持隐藏、不做消灾承诺）后，再决定哪些术语补回英文黄历前端释义 | P1 | 待开始 | 19 个暂隐藏词完成考据记录、原创长文公网 HTTP 200 且备好社区讨论稿；前端词表仅在站长拍板后选择性更新 |
+| CONT-007 | *Confusing Chinese Almanac Terms Explained (解除, 破土 vs 动土, 沐浴 & More)* | 分两步推进：① **先考据写稿讨论**：基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐一考据暂隐藏的 **19 个黄历古语**及 `破土 vs 动土`、`馀事勿取`、`入宅 vs 移徙` 等易误译词，产出官网长文与 `r/ChineseLanguage` / `r/taoism` 探讨帖 → 链向 `/daily-almanac` 与 `/auspicious-dates-2027`；② **后择优回填产品**：考据成熟且核对合规边界（如 `求嗣`/`分居` 仍保持隐藏、不做消灾承诺）后，再决定哪些术语补回英文黄历前端释义 | P1 | 待开始 | 19 个暂隐藏词完成考据记录、原创长文公网 HTTP 200 且备好社区讨论稿；前端词表仅在站长拍板后选择性更新 |
+| CONT-008 | *Why "Seven Killings," "Hurting Officer," and "Goat Blade" Aren't Bad Words in BaZi* | 基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐步考据八字神煞（羊刃、驿马、华盖、桃花、天乙贵人、文昌、魁罡、空亡）与十神（七杀、伤官、枭神）的文化隐喻，产出“去恐吓、理性科普”官网长文与社区探讨帖 → 链向 `/birth-chart-reading` | P2 | 待开始 | 原创长文公网 HTTP 200，非确定性预测口径，备好社区讨论稿 |
 
 ### 招式四：产品留存小闭环与阶段复盘
 
@@ -123,3 +124,4 @@
 | 2026-12-20 | PROG-004、DIST-001 | 站长刷新 GSC 站点地图并发现 **794** 个页面；完成 Reddit 老号主页简介与官网外链；核验 GitHub 仓库官网链接与英文简介已生效（仅 Topics 为空） | GitHub API 实测 `homepage=https://getwiseoracle.com`、`description` 已更新、`topics=[]`；GSC 发现页数以站长确认为准 | 站长顺手补齐 GitHub Topics；Reddit 连续 3–5 天无链接评论养号至 15–30 分后发 `DIST-002` |
 | 2026-12-20 | CONT-006/007 | 将站长提出的“诸葛神算 12,700 字表起源考据”与“黄历易误译术语考释（含‘解除’）”录入专项台账作为待办（今天先不动笔） | 本文档招式三新增 2 条 | 待站长确认动笔时机与黄历术语清单，并与 Reddit 养号节奏衔接 |
 | 2026-12-20 | CONT-007 | 明确黄历术语“先考据、发文章与社区探讨、后择优回填前端”两步节奏，盘点词表中暂隐藏的 **19 个黄历古语** | `data/content/huangli_terms_en.json` `excluded_activities` 共 19 项 | 以后可按每批 5–6 个词逐批考据，不急于改动线上词表 |
+| 2026-12-20 | CONT-007/008 | 新建《黄历与八字专业术语考据备忘录》，完整归档 19 个黄历隐藏词、5 组易误译词、八字羊刃/驿马辨析、神煞/十神清单及古籍线索，并在台账新增 `CONT-008` | `docs/research/almanac-and-bazi-terminology-notes.md` | 站长有空随时按词条逐个拆解考据 |
