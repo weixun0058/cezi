@@ -24,7 +24,11 @@ def test_oracle_matrix_service_loads_exact_sign_24_and_384():
     assert trace24["steps"][1]["row"] == 8
     assert trace24["steps"][1]["value"] == "意"
     assert trace24["steps"][-1]["role"] == "terminator"
-    assert len(trace24["pages"]["5"]) == 100
+    assert len(trace24["pages"]) == 51
+    assert all(
+        isinstance(trace24["pages"][str(page)], str) and len(trace24["pages"][str(page)]) == 100
+        for page in range(1, 52)
+    )
     assert trace24["pages"]["5"][7] == "意"
 
     trace384 = service.get_lookup_trace(384)

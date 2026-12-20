@@ -103,10 +103,10 @@ class OracleMatrixService:
         if entry is None:
             return None
 
-        visited_pages = sorted({step["page_number"] for step in entry["steps"]})
+        max_page = max((step["page_number"] for step in entry["steps"]), default=1)
         pages = {
-            str(page_num): list(self._pages.get(page_num, ["○"] * PAGE_SIZE))
-            for page_num in visited_pages
+            str(page_num): "".join(self._pages.get(page_num, ["○"] * PAGE_SIZE))
+            for page_num in range(1, max_page + 1)
         }
         return {
             **entry,

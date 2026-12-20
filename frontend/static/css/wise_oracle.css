@@ -2039,7 +2039,7 @@ a:hover { border-bottom-color: var(--wo-accent); }
 }
 
 /* ============================================================
-   12,700-Character Classical Lookup Matrix (RET-004)
+   12,700-Character Classical Lookup Matrix (RET-004 v2 Ritual)
    ============================================================ */
 
 .oracle-matrix-stage,
@@ -2086,6 +2086,7 @@ a:hover { border-bottom-color: var(--wo-accent); }
 .om-controls {
     display: flex;
     gap: 0.4rem;
+    flex-wrap: wrap;
 }
 
 .om-btn {
@@ -2093,7 +2094,7 @@ a:hover { border-bottom-color: var(--wo-accent); }
     background: #fff9eb;
     color: #5c2a12;
     border-radius: 4px;
-    padding: 0.25rem 0.65rem;
+    padding: 0.25rem 0.62rem;
     font-size: 0.84rem;
     font-family: inherit;
     cursor: pointer;
@@ -2104,6 +2105,12 @@ a:hover { border-bottom-color: var(--wo-accent); }
     background: #8b1313;
     color: #fff;
     border-color: #8b1313;
+}
+
+.om-btn-speed[aria-pressed="true"] {
+    background: #6f2d14;
+    color: #fff8e7;
+    border-color: #6f2d14;
 }
 
 .om-status-bar {
@@ -2130,19 +2137,22 @@ a:hover { border-bottom-color: var(--wo-accent); }
 }
 
 .om-grid-frame {
+    position: relative;
+    perspective: 900px;
     padding: 0.45rem;
     border: 2px solid #9d3f2c;
     border-radius: 4px;
-    background: rgba(255, 250, 238, 0.82);
+    background: rgba(255, 250, 238, 0.86);
+    overflow: hidden;
 }
 
 .om-grid-frame.is-turning {
-    animation: omPageTurn 0.28s ease;
+    animation: omPageTurn 0.2s ease;
 }
 
 @keyframes omPageTurn {
-    0% { opacity: 0.45; transform: translateX(8px); }
-    100% { opacity: 1; transform: translateX(0); }
+    0% { opacity: 0.55; transform: rotateY(-12deg) translateX(10px); }
+    100% { opacity: 1; transform: rotateY(0deg) translateX(0); }
 }
 
 .om-grid {
@@ -2163,7 +2173,7 @@ a:hover { border-bottom-color: var(--wo-accent); }
     font-size: clamp(0.85rem, 2.3vw, 1.15rem);
     line-height: 1;
     color: #3f2e20;
-    transition: background 0.16s ease, transform 0.18s ease;
+    transition: background 0.12s ease, transform 0.14s ease, color 0.12s ease;
     position: relative;
 }
 
@@ -2172,22 +2182,45 @@ a:hover { border-bottom-color: var(--wo-accent); }
     font-size: clamp(0.75rem, 2vw, 0.95rem);
 }
 
+.om-cell.is-trail-3 {
+    background: rgba(217, 160, 91, 0.16);
+}
+
+.om-cell.is-trail-2 {
+    background: rgba(217, 160, 91, 0.28);
+}
+
+.om-cell.is-trail-1 {
+    background: rgba(205, 118, 48, 0.36);
+    color: #5c2a12;
+}
+
+.om-cell.is-scanning {
+    background: #d9822b;
+    color: #fffaf0;
+    font-weight: 700;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px #8b1313, 0 2px 6px rgba(139, 69, 19, 0.35);
+    z-index: 2;
+    transform: scale(1.08);
+}
+
 .om-cell.is-visited {
-    background: rgba(139, 19, 19, 0.09);
+    background: rgba(139, 19, 19, 0.1);
     color: #7d1515;
     font-weight: 700;
 }
 
 .om-cell.is-active {
-    z-index: 2;
-    transform: scale(1.14);
+    z-index: 3;
+    transform: scale(1.16);
 }
 
 .om-cell.is-hit {
     background: #8b1313;
     color: #fff8e7;
     border-radius: 50%;
-    box-shadow: 0 0 0 2px #d9a05b, 0 2px 8px rgba(139, 19, 19, 0.4);
+    box-shadow: 0 0 0 2px #d9a05b, 0 3px 10px rgba(139, 19, 19, 0.48);
     font-weight: 700;
 }
 
@@ -2204,6 +2237,65 @@ a:hover { border-bottom-color: var(--wo-accent); }
     outline: 2px solid #8b1313;
     border-radius: 4px;
     font-weight: 700;
+}
+
+/* Floating Hero Character Medallion (Bloom -> Shrink & Fly) */
+.om-hero-float {
+    position: fixed;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: clamp(6.6rem, 22vw, 8.8rem);
+    padding: 0.85rem 1.2rem 0.7rem;
+    border: 3px double #8b1313;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 35%, #fffdf6 0%, #f5e6c3 100%);
+    box-shadow: 0 18px 46px rgba(44, 24, 16, 0.42), inset 0 0 0 1px rgba(217, 160, 91, 0.65);
+    color: #8b1313;
+    font-family: 'KaiTi', 'STKaiti', 'Noto Serif SC', Georgia, serif;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.32);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.25), opacity 0.2s ease;
+}
+
+.om-hero-float.is-bloom {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+.om-hero-float.is-fading {
+    transform: translate(-50%, -50%) scale(0.76);
+    opacity: 0;
+}
+
+.om-hero-float.is-placeholder-hero {
+    border-style: dashed;
+    border-color: #a97328;
+    background: linear-gradient(180deg, #fcf4df 0%, #efe0be 100%);
+    color: #7c4b14;
+}
+
+.om-hero-glyph {
+    font-size: clamp(3.6rem, 12vw, 5.2rem);
+    line-height: 1.05;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(139, 19, 19, 0.14);
+}
+
+.om-hero-caption {
+    margin-top: 0.32rem;
+    font-size: 0.78rem;
+    color: #5c4028;
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+    transition: opacity 0.14s ease;
+}
+
+.om-hero-caption.is-hidden {
+    opacity: 0;
 }
 
 .om-ribbon {
@@ -2224,7 +2316,7 @@ a:hover { border-bottom-color: var(--wo-accent); }
     display: flex;
     flex-wrap: wrap;
     gap: 0.32rem;
-    min-height: 2rem;
+    min-height: 2.1rem;
     align-items: center;
 }
 
@@ -2232,22 +2324,31 @@ a:hover { border-bottom-color: var(--wo-accent); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 1.95rem;
+    height: 1.95rem;
     border: 1px solid #b58d5b;
     border-radius: 4px;
     background: #fffdf7;
     color: #6d1812;
-    font-size: 1.12rem;
+    font-size: 1.15rem;
     font-weight: 700;
     opacity: 0;
-    transform: translateY(-6px) scale(0.88);
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    transform: scale(0.92);
+    transition: opacity 0.18s ease, transform 0.2s ease, box-shadow 0.22s ease;
 }
 
 .om-char-tile.is-shown {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1);
+}
+
+.om-char-tile.is-landed {
+    animation: omTileSettle 0.34s ease;
+}
+
+@keyframes omTileSettle {
+    0% { transform: scale(1.26); box-shadow: 0 0 0 3px rgba(139, 19, 19, 0.38); background: #fff0d8; }
+    100% { transform: scale(1); box-shadow: none; background: #fffdf7; }
 }
 
 .om-stop-seal {
