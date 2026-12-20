@@ -98,3 +98,60 @@ def test_successful_product_responses_increment_aggregate_metrics(app, client):
         )
 
     assert rows == {"almanac_results": 1, "oracle_results": 1}
+
+
+def test_daily_metrics_store_summarizes_range_with_ai_usage(tmp_path):
+    runtime_db = tmp_path / "runtime.db"
+    store = DailyMetricsStore(runtime_db)
+    store.increment(
+        "oracle_results",
+        count=3,
+        now=datetime(2026, 9, 1, 12, 0, tzinfo=ZoneInfo("Asia/Shanghai")),
+    )
+    store.increment(
+        "almanac_results",
+        count=2,
+        now=datetime(2026, 9, 2, 12, 0, tzinfo=ZoneInfo("Asia/Shanghai")),
+    )
+    store.increment(
+        "almanac_results",
+        count=9,
+        now=datetime(2026, 9, 10, 12, 0, tzinfo=ZoneInfo("Asia/Shanghai")),
+    )
+    with closing(sqlite3.connect(runtime_db)) as connection:
+        connection.execute("""
+            CREATE TABLE ai_daily_usage (
+                scope TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                usage_date TEXT NOT NULL,
+                request_count INTEGER NOT NULL,
+                PRIMARY KEY (scope, subject, usage_date)
+            )
+            """)
+        connection.execute("INSERT INTO ai_daily_usage VALUES ('global', 'all', '2026-09-02', 4)")
+        connection.commit()
+
+    summary = store.summarize_range(date(2026, 9, 1), date(2026, 9, 3))
+
+    assert summary["totals"] == {
+        "oracle_results": 3,
+        "almanac_results": 2,
+        "ai_requests": 4,
+        "total_actions": 9,
+    }
+    assert summary["daily"] == [
+        {
+            "date": "2026-09-01",
+            "oracle_results": 3,
+            "almanac_results": 0,
+            "ai_requests": 0,
+            "total_actions": 3,
+        },
+        {
+            "date": "2026-09-02",
+            "oracle_results": 0,
+            "almanac_results": 2,
+            "ai_requests": 4,
+            "total_actions": 6,
+        },
+    ]

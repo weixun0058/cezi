@@ -144,6 +144,7 @@ def create_app(test_config=None):
         timeout_seconds=app.config["ANALYTICS_HTTP_TIMEOUT_SECONDS"],
         cache_seconds=app.config["ANALYTICS_CACHE_SECONDS"],
         max_lookback_days=app.config["CLOUDFLARE_MAX_LOOKBACK_DAYS"],
+        exclude_prefixes=(f"/{app.config['ARTICLE_ADMIN_PATH']}",),
     )
     app.extensions["search_console"] = SearchConsoleClient(
         site_url=app.config["GSC_SITE_URL"],

@@ -10,16 +10,19 @@
 <body>
 <main id="analytics-app" class="analytics-shell"
       data-overview-url="{{ overview_url }}"
+      data-web-analytics-url="{{ web_analytics_url }}"
+      data-usage-url="{{ usage_url }}"
       data-search-console-url="{{ search_console_url }}">
     <header class="analytics-header">
         <div>
-            <p class="analytics-eyebrow">GET WISE ORACLE · PRIVATE ANALYTICS</p>
+            <p class="analytics-eyebrow">GET WISE ORACLE · REAL ANALYTICS</p>
             <h1>网站统计</h1>
-            <p class="analytics-lede">把 Cloudflare 和 Google Search Console 的数据整理成容易阅读的摘要。</p>
+            <p class="analytics-lede">只看去爬虫后的真实有效数据：Google 搜索表现、站内工具真实使用与真实浏览器访问。</p>
         </div>
         <nav class="analytics-nav" aria-label="管理员导航">
             <a href="{{ article_admin_url }}">文章管理</a>
-            <a href="{{ overview_url }}" target="_blank" rel="noreferrer">查看 JSON</a>
+            <a href="{{ usage_url }}" target="_blank" rel="noreferrer">使用 JSON</a>
+            <a href="{{ web_analytics_url }}" target="_blank" rel="noreferrer">浏览 JSON</a>
         </nav>
     </header>
 
@@ -35,58 +38,33 @@
     </section>
 
     <div id="dashboard-error" class="analytics-message analytics-error" role="alert" hidden></div>
-    <div id="dashboard-loading" class="analytics-loading" role="status">正在读取统计数据…</div>
+    <div id="dashboard-loading" class="analytics-loading" role="status">正在读取真实统计数据…</div>
 
     <section id="dashboard-content" hidden>
-        <div id="coverage-note" class="analytics-message analytics-note" hidden></div>
-
-        <section class="metric-grid" aria-label="核心指标">
+        <section class="metric-grid" aria-label="核心真实指标">
             <article class="metric-card metric-card-accent">
-                <p>页面请求</p><strong id="metric-requests">—</strong>
-                <span>符合条件的 GET 请求</span>
+                <p>Google 搜索点击</p><strong id="metric-search-clicks">—</strong>
+                <span id="metric-search-sub">来自 Search Console</span>
             </article>
             <article class="metric-card">
-                <p>访问次数</p><strong id="metric-visits">—</strong>
-                <span>Cloudflare visits</span>
+                <p>工具真实使用</p><strong id="metric-tool-actions">—</strong>
+                <span id="metric-tool-sub">求签 / 黄历 / AI 八字，0 爬虫</span>
             </article>
             <article class="metric-card">
-                <p>响应流量</p><strong id="metric-bytes">—</strong>
-                <span>边缘返回数据量</span>
+                <p>真实浏览器访问</p><strong id="metric-real-visits">—</strong>
+                <span id="metric-real-pageviews">去爬虫浏览（抽样）</span>
             </article>
             <article class="metric-card">
-                <p>热门页面</p><strong id="metric-top-page">—</strong>
+                <p>最受关注页面</p><strong id="metric-top-page">—</strong>
                 <span id="metric-top-page-count">—</span>
             </article>
         </section>
 
-        <section class="analytics-panel">
-            <div class="panel-heading">
-                <div><p class="analytics-kicker">TRAFFIC RHYTHM</p><h2>每日访问趋势</h2></div>
-                <span class="analytics-muted">按服务器时区汇总</span>
-            </div>
-            <div id="daily-chart" class="daily-chart" role="img" aria-label="每日页面请求趋势"></div>
-            <p id="daily-empty" class="analytics-empty" hidden>这段时间没有可用数据。</p>
-        </section>
-
-        <div class="split-grid">
-            <section class="analytics-panel">
-                <div class="panel-heading"><div><p class="analytics-kicker">TOP PAGES</p><h2>热门页面</h2></div></div>
-                <div class="table-wrap"><table><thead><tr><th>路径</th><th>请求</th><th>访问</th></tr></thead><tbody id="pages-table"></tbody></table></div>
-            </section>
-            <section class="analytics-panel">
-                <div class="panel-heading"><div><p class="analytics-kicker">AUDIENCE</p><h2>访客国家/地区</h2></div></div>
-                <div class="table-wrap"><table><thead><tr><th>国家/地区</th><th>请求</th><th>访问</th></tr></thead><tbody id="countries-table"></tbody></table></div>
-            </section>
-        </div>
-
-        <section class="analytics-panel">
-            <div class="panel-heading"><div><p class="analytics-kicker">REFERRERS</p><h2>来源网站</h2></div></div>
-            <p id="referrers-summary" class="analytics-muted"></p>
-            <div class="table-wrap"><table><thead><tr><th>来源</th><th>请求</th><th>访问</th></tr></thead><tbody id="referrers-table"></tbody></table></div>
-        </section>
-
         <section class="analytics-panel search-panel">
-            <div class="panel-heading"><div><p class="analytics-kicker">GOOGLE SEARCH CONSOLE</p><h2>Google 搜索表现</h2></div><span class="analytics-muted">点击与展示</span></div>
+            <div class="panel-heading">
+                <div><p class="analytics-kicker">GOOGLE SEARCH CONSOLE</p><h2>Google 搜索表现</h2></div>
+                <span class="analytics-muted">真人搜索与排名依据</span>
+            </div>
             <div class="search-metrics">
                 <div><span>点击</span><strong id="search-clicks">—</strong></div>
                 <div><span>展示</span><strong id="search-impressions">—</strong></div>
@@ -94,6 +72,70 @@
                 <div><span>平均排名</span><strong id="search-position">—</strong></div>
             </div>
             <p id="search-summary" class="analytics-muted"></p>
+            <div class="split-grid search-tables">
+                <div>
+                    <h3 class="sub-heading">热门搜索词</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>搜索词</th><th>点击</th><th>展示</th><th>平均排名</th></tr></thead>
+                            <tbody id="search-queries-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="sub-heading">热门搜索页面</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>页面</th><th>点击</th><th>展示</th><th>平均排名</th></tr></thead>
+                            <tbody id="search-pages-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="analytics-panel">
+            <div class="panel-heading">
+                <div><p class="analytics-kicker">REAL PRODUCT USAGE · 0 爬虫</p><h2>站内工具真实使用</h2></div>
+                <span class="analytics-muted">服务器实测成功响应计数</span>
+            </div>
+            <div class="search-metrics usage-metrics">
+                <div><span>求签</span><strong id="usage-oracle">—</strong></div>
+                <div><span>黄历</span><strong id="usage-almanac">—</strong></div>
+                <div><span>AI 八字</span><strong id="usage-ai">—</strong></div>
+                <div><span>已发布文章</span><strong id="usage-articles">—</strong></div>
+            </div>
+            <p id="usage-summary" class="analytics-muted"></p>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>日期</th><th>求签</th><th>黄历</th><th>AI 八字</th><th>合计</th></tr></thead>
+                    <tbody id="usage-daily-table"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="analytics-panel">
+            <div class="panel-heading">
+                <div><p class="analytics-kicker">REAL BROWSER TRAFFIC · 已去机器人与扫描</p><h2>真实浏览器访问</h2></div>
+                <span class="analytics-muted">Cloudflare Web Analytics (bot=0)</span>
+            </div>
+            <div id="coverage-note" class="analytics-message analytics-note" hidden></div>
+            <div id="daily-chart" class="daily-chart" role="img" aria-label="每日真实浏览器访问趋势"></div>
+            <p id="daily-empty" class="analytics-empty" hidden>这段时间没有被抽样记录到的真实浏览器访问。</p>
+            <div class="three-grid browser-tables">
+                <div>
+                    <h3 class="sub-heading">有效页面</h3>
+                    <div class="table-wrap"><table><thead><tr><th>路径</th><th>浏览</th><th>访问</th></tr></thead><tbody id="pages-table"></tbody></table></div>
+                </div>
+                <div>
+                    <h3 class="sub-heading">外部来源网站</h3>
+                    <div class="table-wrap"><table><thead><tr><th>来源</th><th>浏览</th><th>访问</th></tr></thead><tbody id="referrers-table"></tbody></table></div>
+                </div>
+                <div>
+                    <h3 class="sub-heading">访客国家/地区</h3>
+                    <div class="table-wrap"><table><thead><tr><th>国家/地区</th><th>浏览</th><th>访问</th></tr></thead><tbody id="countries-table"></tbody></table></div>
+                </div>
+            </div>
         </section>
     </section>
 </main>

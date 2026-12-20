@@ -62,6 +62,11 @@ td:not(:first-child), th:not(:first-child) { text-align: right; }
 .search-metrics div { display: grid; gap: 6px; padding: 14px; border-radius: 12px; background: #f5f1e9; }
 .search-metrics span { color: var(--muted); font-size: .78rem; }
 .search-metrics strong { font-family: Georgia, serif; font-size: 1.45rem; font-weight: 500; }
+.sub-heading { margin: 0 0 8px; color: var(--muted); font-size: .88rem; font-weight: 700; letter-spacing: .04em; }
+.search-tables, .browser-tables { margin-top: 20px; }
+.usage-metrics { margin-bottom: 14px; }
+.three-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.browser-tables td:first-child { max-width: 190px; }
 @media (max-width: 760px) {
     .analytics-shell { width: min(100% - 22px, 620px); padding-top: 25px; }
     .analytics-header { display: grid; align-items: start; gap: 18px; }
@@ -69,6 +74,6 @@ td:not(:first-child), th:not(:first-child) { text-align: right; }
     .analytics-toolbar { flex-wrap: wrap; }
     .analytics-toolbar .analytics-muted { width: 100%; margin-left: 0; }
     .metric-grid { grid-template-columns: repeat(2, 1fr); }
-    .split-grid, .search-metrics { grid-template-columns: 1fr; }
+    .split-grid, .three-grid, .search-metrics { grid-template-columns: 1fr; }
     .daily-chart { gap: 3px; }
 }

@@ -76,12 +76,14 @@ def _sum_field(row: dict[str, Any], field: str) -> int:
     return _as_int(summary.get(field))
 
 
-def _is_page_path(path: Any) -> bool:
+def _is_page_path(path: Any, exclude_prefixes: tuple[str, ...] = ()) -> bool:
     if not isinstance(path, str) or not path.startswith("/"):
         return False
     if path in {"/healthz", "/readyz", "/robots.txt", "/sitemap.xml", "/favicon.ico"}:
         return False
-    return not path.startswith(("/static/", "/api/", "/cdn-cgi/"))
+    if path.startswith(("/static/", "/api/", "/cdn-cgi/")):
+        return False
+    return not any(path == prefix or path.startswith(f"{prefix}/") for prefix in exclude_prefixes)
 
 
 class _TTLCache:
@@ -126,6 +128,7 @@ class CloudflareAnalyticsClient:
         timeout_seconds: float = 10.0,
         cache_seconds: int = 300,
         max_lookback_days: int = 7,
+        exclude_prefixes: tuple[str, ...] = (),
         session: requests.Session | None = None,
     ):
         self.token = token.strip()
@@ -134,8 +137,12 @@ class CloudflareAnalyticsClient:
         self.timezone_name = timezone_name
         self.timeout_seconds = timeout_seconds
         self.max_lookback_days = max(1, int(max_lookback_days))
+        self.exclude_prefixes = tuple(
+            prefix.rstrip("/") for prefix in exclude_prefixes if prefix and prefix.startswith("/")
+        )
         self.session = session or requests.Session()
         self.cache = _TTLCache(cache_seconds)
+        self._account_id: str | None = None
 
     @property
     def configured(self) -> bool:
@@ -151,6 +158,7 @@ class CloudflareAnalyticsClient:
             f"requestSource: {_gql_string('eyeball')}, "
             f"clientRequestHTTPHost: {_gql_string(self.hostname)}, "
             f"clientRequestHTTPMethodName: {_gql_string('GET')}, "
+            "edgeResponseStatus: 200, "
             "AND: ["
             f"{{clientRequestPath_notlike: {_gql_string('/static/%')}}}, "
             f"{{clientRequestPath_notlike: {_gql_string('/api/%')}}}, "
@@ -353,7 +361,9 @@ class CloudflareAnalyticsClient:
             output = []
             for row in rows:
                 value = (row.get("dimensions") or {}).get(dimension) or direct_label
-                if dimension == "clientRequestPath" and not _is_page_path(value):
+                if dimension == "clientRequestPath" and not _is_page_path(
+                    value, self.exclude_prefixes
+                ):
                     continue
                 output.append(
                     {
@@ -390,6 +400,177 @@ class CloudflareAnalyticsClient:
                 "页面、来源和国家是聚合数据，不能识别个人。",
             ],
         }
+
+    def _get_account_id(self) -> str:
+        if self._account_id:
+            return self._account_id
+        if not self.configured:
+            raise AnalyticsNotConfigured("Cloudflare Analytics 尚未配置。")
+        try:
+            response = self.session.get(
+                f"https://api.cloudflare.com/client/v4/zones/{self.zone_id}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Accept": "application/json",
+                },
+                timeout=self.timeout_seconds,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            LOGGER.exception("Cloudflare zone lookup failed")
+            raise AnalyticsProviderError("Cloudflare 账户信息读取失败。") from exc
+        account_id = ((payload.get("result") or {}).get("account") or {}).get("id")
+        if not account_id:
+            raise AnalyticsProviderError("Cloudflare 未返回有效的 Account ID。")
+        self._account_id = str(account_id)
+        return self._account_id
+
+    def web_analytics(self, start_date: date, end_date_exclusive: date) -> dict[str, Any]:
+        """Query bot-filtered Cloudflare Web Analytics RUM page load metrics."""
+        if not self.configured:
+            raise AnalyticsNotConfigured("Cloudflare Analytics 尚未配置。")
+        cache_key = f"rum:{start_date.isoformat()}:{end_date_exclusive.isoformat()}"
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        account_id = self._get_account_id()
+        start_utc, end_utc = _utc_bounds(start_date, end_date_exclusive, self.timezone_name)
+        gql_filter = (
+            "{"
+            f"datetime_geq: {_gql_string(start_utc)}, "
+            f"datetime_lt: {_gql_string(end_utc)}, "
+            f"requestHost: {_gql_string(self.hostname)}, "
+            "bot: 0"
+            "}"
+        )
+        query = f"""
+        query WebAnalyticsOverview {{
+          viewer {{
+            accounts(filter: {{accountTag: {_gql_string(account_id)}}}) {{
+              daily: rumPageloadEventsAdaptiveGroups(limit: 100, filter: {gql_filter}) {{
+                count
+                sum {{ visits }}
+                dimensions {{ date }}
+              }}
+              pages: rumPageloadEventsAdaptiveGroups(limit: 200, filter: {gql_filter}) {{
+                count
+                sum {{ visits }}
+                dimensions {{ requestPath }}
+              }}
+              referrers: rumPageloadEventsAdaptiveGroups(limit: 200, filter: {gql_filter}) {{
+                count
+                sum {{ visits }}
+                dimensions {{ refererHost }}
+              }}
+              countries: rumPageloadEventsAdaptiveGroups(limit: 200, filter: {gql_filter}) {{
+                count
+                sum {{ visits }}
+                dimensions {{ countryName }}
+              }}
+            }}
+          }}
+        }}
+        """
+        try:
+            response = self.session.post(
+                self.endpoint,
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                },
+                json={"query": query},
+                timeout=self.timeout_seconds,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            LOGGER.exception("Cloudflare web analytics request failed")
+            raise AnalyticsProviderError("Cloudflare 真实浏览器统计请求失败。") from exc
+
+        errors = payload.get("errors")
+        if errors:
+            LOGGER.error("Cloudflare web analytics GraphQL errors: %s", errors)
+            raise AnalyticsProviderError("Cloudflare 真实浏览器统计查询失败。")
+        try:
+            account = payload["data"]["viewer"]["accounts"][0]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise AnalyticsProviderError("Cloudflare 真实浏览器统计返回了无法识别的数据。") from exc
+
+        daily_map: dict[str, dict[str, int]] = defaultdict(lambda: {"pageviews": 0, "visits": 0})
+        for row in account.get("daily", []):
+            day = (row.get("dimensions") or {}).get("date")
+            if not day or not (start_date.isoformat() <= day < end_date_exclusive.isoformat()):
+                continue
+            daily_map[day]["pageviews"] += _as_int(row.get("count"))
+            daily_map[day]["visits"] += _sum_field(row, "visits")
+        daily = [{"date": day, **daily_map[day]} for day in sorted(daily_map)]
+
+        def group_rum(
+            rows: list[dict[str, Any]],
+            dimension: str,
+            *,
+            empty_label: str,
+            filter_pages: bool = False,
+            drop_self_referrer: bool = False,
+        ) -> list[dict[str, Any]]:
+            grouped: dict[str, dict[str, Any]] = {}
+            for row in rows:
+                raw_val = (row.get("dimensions") or {}).get(dimension)
+                if filter_pages and not _is_page_path(raw_val, self.exclude_prefixes):
+                    continue
+                if (
+                    drop_self_referrer
+                    and isinstance(raw_val, str)
+                    and raw_val.strip().lower() == self.hostname
+                ):
+                    continue
+                value = (
+                    raw_val.strip() if isinstance(raw_val, str) and raw_val.strip() else empty_label
+                )
+                item = grouped.setdefault(value, {"value": value, "pageviews": 0, "visits": 0})
+                item["pageviews"] += _as_int(row.get("count"))
+                item["visits"] += _sum_field(row, "visits")
+            return sorted(
+                grouped.values(),
+                key=lambda item: (item["visits"], item["pageviews"]),
+                reverse=True,
+            )[:50]
+
+        result = {
+            "totals": {
+                "pageviews": sum(item["pageviews"] for item in daily),
+                "visits": sum(item["visits"] for item in daily),
+            },
+            "daily": daily,
+            "pages": group_rum(
+                account.get("pages", []),
+                "requestPath",
+                empty_label="(unknown)",
+                filter_pages=True,
+            ),
+            "referrers": group_rum(
+                account.get("referrers", []),
+                "refererHost",
+                empty_label="(direct)",
+                drop_self_referrer=True,
+            ),
+            "countries": group_rum(
+                account.get("countries", []),
+                "countryName",
+                empty_label="(unknown)",
+            ),
+            "notes": [
+                "仅统计真正运行浏览器统计脚本且非机器人的访问（Cloudflare Web Analytics, "
+                "bot=0），已剔除漏洞扫描与常见爬虫。",
+                "Cloudflare 免费版浏览器统计采用抽样估算，访问量较低时数字可能以 10 为单位跳动；"
+                "请结合站内工具真实使用和 Google 搜索点击综合判断。",
+            ],
+        }
+        self.cache.set(cache_key, result)
+        return result
 
 
 class SearchConsoleClient:

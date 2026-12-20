@@ -23,6 +23,10 @@ class FakeSession:
         self.responses = list(responses)
         self.calls = []
 
+    def get(self, url, **kwargs):
+        self.calls.append(("GET", url, kwargs))
+        return self.responses.pop(0)
+
     def post(self, url, **kwargs):
         self.calls.append((url, kwargs))
         return self.responses.pop(0)
@@ -138,7 +142,152 @@ def test_cloudflare_overview_normalises_daily_pages_and_sources():
     assert result["referrers"][1]["value"] == "(direct or hidden)"
     assert result["countries"][0]["value"] == "US"
     assert "requestSource" in session.calls[0][1]["json"]["query"]
+    assert "edgeResponseStatus: 200" in session.calls[0][1]["json"]["query"]
     assert len(session.calls) == 4
+
+
+def test_cloudflare_overview_excludes_admin_prefix():
+    payload = cloudflare_core_payload()
+    payload["data"]["viewer"]["zones"][0]["pages"].append(
+        {
+            "count": 9,
+            "sum": {"visits": 1, "edgeResponseBytes": 50},
+            "dimensions": {"clientRequestPath": "/165131/analytics/overview"},
+        }
+    )
+    session = FakeSession([FakeResponse(payload), FakeResponse(cloudflare_referrers_payload())])
+    provider = CloudflareAnalyticsClient(
+        token="token",
+        zone_id="zone",
+        hostname="getwiseoracle.com",
+        exclude_prefixes=("/165131",),
+        session=session,
+    )
+
+    result = provider.overview(date(2026, 9, 1), date(2026, 9, 2))
+    assert [item["value"] for item in result["pages"]] == ["/", "/articles"]
+
+
+def test_cloudflare_web_analytics_filters_bots_self_referrer_and_admin_paths():
+    rum_payload = {
+        "data": {
+            "viewer": {
+                "accounts": [
+                    {
+                        "daily": [
+                            {
+                                "count": 10,
+                                "sum": {"visits": 10},
+                                "dimensions": {"date": "2026-09-01"},
+                            }
+                        ],
+                        "pages": [
+                            {
+                                "count": 10,
+                                "sum": {"visits": 10},
+                                "dimensions": {"requestPath": "/about"},
+                            },
+                            {
+                                "count": 20,
+                                "sum": {"visits": 0},
+                                "dimensions": {"requestPath": "/165131/analytics"},
+                            },
+                        ],
+                        "referrers": [
+                            {
+                                "count": 20,
+                                "sum": {"visits": 0},
+                                "dimensions": {"refererHost": "getwiseoracle.com"},
+                            },
+                            {"count": 10, "sum": {"visits": 10}, "dimensions": {"refererHost": ""}},
+                            {
+                                "count": 5,
+                                "sum": {"visits": 5},
+                                "dimensions": {"refererHost": "reddit.com"},
+                            },
+                        ],
+                        "countries": [
+                            {
+                                "count": 10,
+                                "sum": {"visits": 10},
+                                "dimensions": {"countryName": "US"},
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
+    }
+    session = FakeSession(
+        [
+            FakeResponse({"result": {"account": {"id": "acct-1"}}}),
+            FakeResponse(rum_payload),
+        ]
+    )
+    provider = CloudflareAnalyticsClient(
+        token="token",
+        zone_id="zone",
+        hostname="getwiseoracle.com",
+        exclude_prefixes=("/165131",),
+        session=session,
+    )
+
+    result = provider.web_analytics(date(2026, 9, 1), date(2026, 9, 3))
+
+    assert result["totals"] == {"pageviews": 10, "visits": 10}
+    assert [item["value"] for item in result["pages"]] == ["/about"]
+    assert [item["value"] for item in result["referrers"]] == ["(direct)", "reddit.com"]
+    assert result["countries"][0]["value"] == "US"
+    assert "bot: 0" in session.calls[1][1]["json"]["query"]
+    assert session.calls[0][0] == "GET"
+
+
+def test_analytics_web_analytics_and_usage_routes_require_owner_session(app, client):
+    assert client.get("/165131/analytics/web-analytics").status_code == 404
+    assert client.get("/165131/analytics/usage").status_code == 404
+
+    rum_payload = {
+        "data": {
+            "viewer": {
+                "accounts": [
+                    {
+                        "daily": [
+                            {
+                                "count": 10,
+                                "sum": {"visits": 10},
+                                "dimensions": {"date": "2026-09-01"},
+                            }
+                        ],
+                        "pages": [],
+                        "referrers": [],
+                        "countries": [],
+                    }
+                ]
+            }
+        }
+    }
+    app.extensions["cloudflare_analytics"] = CloudflareAnalyticsClient(
+        token="token",
+        zone_id="zone",
+        hostname="getwiseoracle.com",
+        exclude_prefixes=("/165131",),
+        session=FakeSession(
+            [
+                FakeResponse({"result": {"account": {"id": "acct-1"}}}),
+                FakeResponse(rum_payload),
+            ]
+        ),
+    )
+    unlock(client)
+
+    rum_resp = client.get("/165131/analytics/web-analytics?from=2026-09-01&to=2026-09-02")
+    assert rum_resp.status_code == 200
+    assert rum_resp.json["data"]["totals"] == {"pageviews": 10, "visits": 10}
+
+    usage_resp = client.get("/165131/analytics/usage?from=2026-09-01&to=2026-09-02")
+    assert usage_resp.status_code == 200
+    assert usage_resp.json["data"]["totals"]["total_actions"] == 0
+    assert "published_articles" in usage_resp.json["data"]
 
 
 def test_cloudflare_overview_survives_unavailable_referrers():

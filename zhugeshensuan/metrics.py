@@ -1,5 +1,6 @@
 import sqlite3
-from datetime import datetime
+from collections import defaultdict
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from .database import sqlite_connection
@@ -56,6 +57,67 @@ class DailyMetricsStore:
                 """,
                 (metric_date, metric_name, count),
             )
+
+    def summarize_range(self, start_date: date, end_date_exclusive: date) -> dict:
+        """Aggregate product tool usage and global AI requests without personal data."""
+        start_str = start_date.isoformat()
+        end_str = end_date_exclusive.isoformat()
+        daily_map: dict[str, dict[str, int]] = defaultdict(
+            lambda: {
+                "oracle_results": 0,
+                "almanac_results": 0,
+                "ai_requests": 0,
+                "total_actions": 0,
+            }
+        )
+        with sqlite_connection(self.runtime_db) as connection:
+            rows = connection.execute(
+                """
+                SELECT metric_date, metric_name, event_count
+                FROM daily_product_metrics
+                WHERE metric_date >= ? AND metric_date < ?
+                ORDER BY metric_date ASC
+                """,
+                (start_str, end_str),
+            ).fetchall()
+            for metric_date, metric_name, event_count in rows:
+                if metric_name in ALLOWED_METRICS:
+                    daily_map[metric_date][metric_name] += int(event_count or 0)
+
+            has_ai_table = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_daily_usage'"
+            ).fetchone()
+            if has_ai_table:
+                ai_rows = connection.execute(
+                    """
+                    SELECT usage_date, request_count
+                    FROM ai_daily_usage
+                    WHERE scope = 'global' AND subject = 'all'
+                      AND usage_date >= ? AND usage_date < ?
+                    ORDER BY usage_date ASC
+                    """,
+                    (start_str, end_str),
+                ).fetchall()
+                for usage_date, request_count in ai_rows:
+                    daily_map[usage_date]["ai_requests"] += int(request_count or 0)
+
+        daily = []
+        for day in sorted(daily_map):
+            item = daily_map[day]
+            item["total_actions"] = (
+                item["oracle_results"] + item["almanac_results"] + item["ai_requests"]
+            )
+            daily.append({"date": day, **item})
+
+        totals = {
+            "oracle_results": sum(item["oracle_results"] for item in daily),
+            "almanac_results": sum(item["almanac_results"] for item in daily),
+            "ai_requests": sum(item["ai_requests"] for item in daily),
+        }
+        totals["total_actions"] = (
+            totals["oracle_results"] + totals["almanac_results"] + totals["ai_requests"]
+        )
+        return {"totals": totals, "daily": daily}
 
     def check_ready(self):
         try:

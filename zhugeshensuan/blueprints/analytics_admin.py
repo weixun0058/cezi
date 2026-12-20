@@ -121,6 +121,8 @@ def create_analytics_admin_blueprint() -> Blueprint:
         return render_template(
             "admin/analytics.html",
             overview_url=url_for("analytics_admin.overview"),
+            web_analytics_url=url_for("analytics_admin.web_analytics"),
+            usage_url=url_for("analytics_admin.usage"),
             search_console_url=url_for("analytics_admin.search_console"),
             article_admin_url=url_for("article_admin.index"),
         )
@@ -173,6 +175,39 @@ def create_analytics_admin_blueprint() -> Blueprint:
             return failure("SEARCH_CONSOLE_NOT_CONFIGURED", str(exc), status=503)
         except AnalyticsProviderError as exc:
             return failure("SEARCH_CONSOLE_PROVIDER_ERROR", str(exc), status=502)
+        data["range"] = _range_data(start, end_exclusive)
+        return success(data)
+
+    @blueprint.get("/web-analytics")
+    def web_analytics():
+        blocked = _require_admin()
+        if blocked is not None:
+            return blocked
+        date_values, error = _date_range()
+        if error is not None:
+            return error
+        start, end_exclusive = date_values
+        provider = current_app.extensions["cloudflare_analytics"]
+        try:
+            data = provider.web_analytics(start, end_exclusive)
+        except AnalyticsNotConfigured as exc:
+            return failure("ANALYTICS_NOT_CONFIGURED", str(exc), status=503)
+        except AnalyticsProviderError as exc:
+            return failure("ANALYTICS_PROVIDER_ERROR", str(exc), status=502)
+        data["range"] = _range_data(start, end_exclusive)
+        return success(data)
+
+    @blueprint.get("/usage")
+    def usage():
+        blocked = _require_admin()
+        if blocked is not None:
+            return blocked
+        date_values, error = _date_range()
+        if error is not None:
+            return error
+        start, end_exclusive = date_values
+        data = current_app.extensions["daily_metrics"].summarize_range(start, end_exclusive)
+        data["published_articles"] = len(current_app.extensions["articles"].list_public())
         data["range"] = _range_data(start, end_exclusive)
         return success(data)
 
