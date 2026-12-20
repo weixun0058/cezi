@@ -1,7 +1,7 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 1.3
+- **当前版本：** 1.4
 - **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.1-auspicious-2027`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
@@ -45,7 +45,7 @@
 
 | ID | 任务 | 负责方 | 优先级 | 状态 | 预期效果与验收标准 |
 | --- | --- | --- | --- | --- | --- |
-| DIST-001 | 补齐 GitHub 仓库主页（`weixun0058/cezi`）官网链接 `https://getwiseoracle.com`、英文简介与主题标签 | 站长（AI 已拟文案） | P0 | 待站长发布 | 5 分钟完成；文案见 [零基础破 0 外链实操手册](../operations/backlink-outreach-beginner-guide.md) |
+| DIST-001 | 补齐 GitHub 仓库主页（`weixun0058/cezi`）官网链接 `https://getwiseoracle.com`、英文简介与主题标签 | 站长（AI 已拟文案） | P0 | 进行中 | GitHub API 实测官网链接与英文简介均已生效；仅差补齐 Topics 主题标签（输入后需回车确认再点保存） |
 | DIST-002 | 准备并发布 2 套真实故事分享帖（基于《Why I Turned an Old Chinese Oracle Book Into a Website》）：<br>1. 开发者向（`r/SideProject` / Indie Hackers / Show HN）<br>2. 文化向（`r/ChineseLanguage` / `r/iching` / `r/taoism`） | AI 已拟稿 → 站长审校并发布 | P0 | 待站长发布 | 发出至少 2 个未被删帖的真实分享帖；零基础教程与英文成稿见 [零基础破 0 外链实操手册](../operations/backlink-outreach-beginner-guide.md) |
 | DIST-003 | 提交 2–3 个免费产品目录（Product Hunt、AlternativeTo 等），附带 1200×630 分享预览图与非预测定位说明 | AI 拟资料 → 站长提交 | P1 | 待开始 | 至少完成 1 个目录页面公开上线并带官网链接 |
 | DIST-004 | 将精选文章（如 *Why I Turned...* 或 *What Is Zhuge Shensuan*）改写摘要版发到 Medium / Substack，末尾带原文链接 | AI 拟稿 → 站长发布 | P2 | 待开始 | 公开文章页面可访问，含明确回到 `getwiseoracle.com` 的原文链接 |
@@ -58,7 +58,7 @@
 | PROG-001 | 定稿 384 支签文公开图鉴页方案：确定 URL（英文 `/oracle-signs` + `/oracle-signs/<1..384>`；繁体 `/zh-hant/signs` + `/zh-hant/signs/<1..384>`）、互链结构、每页底部导流求签按钮、sitemap 收录策略，且不破坏现有测试契约 | AI | P0 | 已完成 | 已复用权威 JSON 数据源、双向 `hreflang`、唯一 title/description 与保守 `WebPage` JSON-LD |
 | PROG-002 | 开发、测试并部署 384 支签文公开图鉴页（英文 + 繁体）到 `lisa` | AI | P0 | 已完成 | `4.2.0-oracle-signs`（提交 `c923629`）已上线；线上站点地图实测扩至 **783 个唯一 URL**，中英文抽检页与 404 均通过 |
 | PROG-003 | 开发并上线 2027 年高频吉日专题页（婚嫁 / 搬家 / 开业 / 签约 / 出行）：由现有黄历引擎自动生成全年候选日期 + 简明文化阅读说明 | AI 开发部署 → 站长验收 | P1 | 已完成 | `4.2.1-auspicious-2027`（提交 `736ded8`）已上线；总览页与 5 个专题页公网 HTTP 200（签约页含非法律建议提示，异常路径 404），同步修复 2027 年 118 天农历日期漏译问题，线上站点地图实测扩至 **790 个唯一 URL** |
-| PROG-004 | 新页面上线后在 Google Search Console 重新核验 `sitemap.xml`，追踪发现网页数与首批收录进度 | 站长（AI 可辅助只读检查） | P1 | 待开始 | Search Console 显示新 sitemap 读取成功且发现页数同步增长 |
+| PROG-004 | 新页面上线后在 Google Search Console 重新核验 `sitemap.xml`，追踪发现网页数与首批收录进度 | 站长（AI 可辅助只读检查） | P1 | 已完成 | 站长确认 Search Console 已刷新 `https://getwiseoracle.com/sitemap.xml`，发现网页数已同步增至 **794** 个 |
 
 ### 招式三：精准抢写 5 篇高意图英文文章（瞄准真实搜词与 2027 窗口期）
 
@@ -118,3 +118,4 @@
 | 2026-12-20 | PROG-003、CONT-002 | 上线 2027 五大吉日专题页与总览页（`4.2.1-auspicious-2027`），修复农历“正/冬/腊/初十/二十”漏译，支持黄历链接直达具体日期与场景；并起草验证 `CONT-002` 2027 婚嫁吉日文章 | 提交 `736ded8`；226 项定向测试通过（告警复跑清零）；公网 `/sitemap.xml` 实测 **790 个唯一 URL**，总览页与 5 个专题页全 200、异常路径 404；`outputs/best-days-for-a-wedding-in-2027-chinese-almanac.md` 41 个周末日与引擎 100% 核对一致 | 站长审校上传 `CONT-002`（完成后 sitemap 将增至 791）；可在 GSC 复核一次 sitemap（`PROG-004`） |
 | 2026-12-20 | CONT-003/004/005 | 批量起草并校验剩余 3 篇高意图英文文章（2027 搬家、2027 开业与签约、八字入门） | 3 篇均通过 `parse_article_text` 与合规口径检查；`CONT-003`（33 个周末日+12 个月表）和 `CONT-004`（68 个双宜日+12 个月表，含非法律/投资声明）均与引擎 100% 核对一致 | 站长连同 `CONT-002` 一并从 `/165131` 上传（全部上传后 sitemap 将增至 **794** 个 URL） |
 | 2026-12-20 | CONT-002~005 | 站长全部上传发布，完成公网验收（5 篇高意图文章全部结项） | 公网 `/articles` 及 4 篇新文均 HTTP 200（单 H1、表格、`og:image` 正常）；`/sitemap.xml` 实测扩至 **794 个唯一 URL** | 在 GSC 重新提交 `https://getwiseoracle.com/sitemap.xml`（`PROG-004`），并按手册推进破 0 外链（`DIST-001/002`） |
+| 2026-12-20 | PROG-004、DIST-001 | 站长刷新 GSC 站点地图并发现 **794** 个页面；完成 Reddit 老号主页简介与官网外链；核验 GitHub 仓库官网链接与英文简介已生效（仅 Topics 为空） | GitHub API 实测 `homepage=https://getwiseoracle.com`、`description` 已更新、`topics=[]`；GSC 发现页数以站长确认为准 | 站长顺手补齐 GitHub Topics；Reddit 连续 3–5 天无链接评论养号至 15–30 分后发 `DIST-002` |
