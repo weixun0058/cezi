@@ -1,0 +1,80 @@
+{% extends "en/base.html" %}
+
+{% block content %}
+<section class="en-dates-page">
+    <nav class="en-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/daily-almanac">Daily Almanac</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ year }} Auspicious Dates</span>
+    </nav>
+
+    <header class="en-dates-hero">
+        <p class="en-eyebrow">{{ year }} Chinese Almanac Guides</p>
+        <h1>Auspicious Dates in {{ year }}</h1>
+        <p class="en-dates-intro">
+            Explore full-year calendars of traditionally favored {{ year }} dates generated directly
+            from our Chinese almanac engine—organized by month with lunar dates, day pillars,
+            weekend tags, and zodiac clashes.
+        </p>
+        {% if lunar_new_year.display_date %}
+        <div class="en-dates-year-meta">
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Lunar New Year</span>
+                <strong>{{ lunar_new_year.weekday }}, {{ lunar_new_year.display_date }}</strong>
+            </div>
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Incoming Zodiac Year</span>
+                <strong>{{ lunar_new_year.zodiac }}</strong>
+            </div>
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Stem &amp; Branch Pillar</span>
+                <strong>{{ lunar_new_year.year_pillar }}</strong>
+            </div>
+        </div>
+        {% endif %}
+    </header>
+
+    <section class="en-dates-hub-grid" aria-label="{{ year }} auspicious date guides">
+        {% for guide in guides %}
+        <article class="en-dates-hub-card">
+            <p class="en-eyebrow">{{ guide.short_label }}</p>
+            <h2><a href="/auspicious-dates-{{ year }}/{{ guide.slug }}">{{ guide.h1 }}</a></h2>
+            <p class="en-dates-hub-desc">{{ guide.focus_summary }}</p>
+            <div class="en-dates-hub-metrics">
+                <span><strong>{{ guide.total_days }}</strong> favored days</span>
+                <span><strong>{{ guide.weekend_days }}</strong> weekend days</span>
+                {% if guide.peak_months %}
+                <span>Peak: {{ guide.peak_months | join(', ') }}</span>
+                {% endif %}
+            </div>
+            <p class="en-dates-hub-cta">
+                <a class="en-btn" href="/auspicious-dates-{{ year }}/{{ guide.slug }}">
+                    View {{ guide.short_label }} Dates →
+                </a>
+            </p>
+        </article>
+        {% endfor %}
+    </section>
+
+    <section class="en-dates-notes">
+        <h2>How to Read These {{ year }} Guides</h2>
+        <p>
+            Traditional Chinese almanac dates are built from the lunisolar calendar, stem-and-branch
+            day pillars, and classical activity lists. Each day listed in these guides is marked as
+            <em>traditionally favored</em> for its scenario, alongside the zodiac sign that clashes
+            with that day so you can compare dates as cultural context.
+        </p>
+        <p>
+            Start with real-world logistics first—venue availability, leases, deadlines, weather,
+            and travel safety—then check any specific date in the
+            <a href="/daily-almanac">Daily Chinese Almanac</a> for full spirits, directions, and
+            solar-term notes. If you are weighing a personal choice, you can also reflect with
+            <a href="/ask-oracle">Ask the Oracle</a> or browse all
+            <a href="/oracle-signs">384 Zhuge Oracle signs</a>.
+        </p>
+        <p class="en-dates-disclaimer">{{ responsible_use }}</p>
+    </section>
+</section>
+{% endblock %}

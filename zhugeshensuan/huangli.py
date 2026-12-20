@@ -82,6 +82,13 @@ class HuangLi:
             self._save_huangli_to_db(record)
         return record
 
+    def generate_daily_readonly(self, date_text: str) -> dict | None:
+        """Pure in-memory daily almanac computation without reading or writing SQLite."""
+        parsed_date = datetime.strptime(date_text, "%Y-%m-%d").date()
+        if not self.MIN_DATE <= parsed_date <= self.MAX_DATE:
+            raise ValueError("日期必须在 1900-01-01 到 2100-12-31 之间")
+        return self._generate_huangli_data(date_text)
+
     @staticmethod
     def _solar_term_data(lunar, date_text, solar_term):
         current = datetime.strptime(date_text, "%Y-%m-%d")

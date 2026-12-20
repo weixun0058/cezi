@@ -2,7 +2,7 @@
 
 from flask import Blueprint, Response, current_app, render_template
 
-from ..seo import absolute_public_url, build_sitemap_urls
+from ..seo import AUSPICIOUS_2027_SLUGS, absolute_public_url, build_sitemap_urls
 
 seo_bp = Blueprint("seo", __name__)
 
@@ -19,6 +19,7 @@ def sitemap():
         article_slugs=article_slugs,
         en_sign_numbers=en_sign_numbers,
         hant_sign_numbers=hant_sign_numbers,
+        auspicious_2027_slugs=AUSPICIOUS_2027_SLUGS,
     )
     return Response(
         render_template("sitemap.xml", urls=urls),

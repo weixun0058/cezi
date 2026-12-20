@@ -1,0 +1,153 @@
+{% extends "en/base.html" %}
+
+{% block content %}
+<section class="en-dates-page">
+    <nav class="en-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/daily-almanac">Daily Almanac</a>
+        <span aria-hidden="true">/</span>
+        <a href="/auspicious-dates-{{ guide.year }}">{{ guide.year }} Auspicious Dates</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ guide.short_label }}</span>
+    </nav>
+
+    <header class="en-dates-hero">
+        <p class="en-eyebrow">{{ guide.eyebrow }}</p>
+        <h1>{{ guide.h1 }}</h1>
+        <p class="en-dates-intro">{{ guide.focus_summary }}</p>
+
+        <div class="en-dates-year-meta">
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Favored Days in {{ guide.year }}</span>
+                <strong>{{ guide.total_days }} days</strong>
+            </div>
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Weekend Dates</span>
+                <strong>{{ guide.weekend_days }} Sat/Sun</strong>
+            </div>
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Most Active Month{% if guide.peak_months|length > 1 %}s{% endif %}</span>
+                <strong>{{ guide.peak_months | join(' & ') }} ({{ guide.peak_month_count }})</strong>
+            </div>
+            {% if guide.lunar_new_year.display_date %}
+            <div class="en-dates-stat">
+                <span class="en-summary-label">Lunar New Year</span>
+                <strong>{{ guide.lunar_new_year.display_date }}</strong>
+            </div>
+            {% endif %}
+        </div>
+
+        <p class="en-dates-cta-row">
+            <a class="en-btn" href="/daily-almanac?date={{ guide.lunar_new_year.iso_date or (guide.year ~ '-01-01') }}&amp;scenario={{ guide.scenario_key }}">
+                Check Any Date in Daily Almanac
+            </a>
+            <a class="en-dates-back-link" href="/auspicious-dates-{{ guide.year }}">
+                ← All {{ guide.year }} Guides
+            </a>
+        </p>
+    </header>
+
+    {% if guide.show_legal_notice and guide.legal_notice %}
+    <section class="en-almanac-safety-notice en-dates-legal-notice" aria-labelledby="dates-legal-heading">
+        <h2 id="dates-legal-heading">Legal matters notice</h2>
+        <p>{{ guide.legal_notice }}</p>
+    </section>
+    {% endif %}
+
+    <nav class="en-dates-month-jumps" aria-label="Jump to month in {{ guide.year }}">
+        {% for month in guide.months %}
+        <a href="#{{ month.anchor_id }}">{{ month.short_name }} <span>({{ month.count }})</span></a>
+        {% endfor %}
+    </nav>
+
+    {% for month in guide.months %}
+    <section class="en-dates-month" id="{{ month.anchor_id }}">
+        <header class="en-dates-month-header">
+            <h2>{{ month.month_name }} {{ guide.year }}</h2>
+            <p class="en-dates-month-meta">
+                {{ month.count }} favored day{% if month.count != 1 %}s{% endif %}
+                {% if month.weekend_count %}
+                · {{ month.weekend_count }} on weekends
+                {% endif %}
+            </p>
+        </header>
+
+        {% if month.days %}
+        <div class="en-dates-table-wrap">
+            <table class="en-dates-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Lunar Date</th>
+                        <th scope="col">Day Pillar</th>
+                        <th scope="col">Zodiac Clash</th>
+                        <th scope="col">Almanac</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in month.days %}
+                    <tr{% if day.is_weekend %} class="is-weekend"{% endif %}>
+                        <td data-label="Date">
+                            <strong>{{ day.display_date }}</strong>
+                            <span class="en-date-weekday">{{ day.weekday }}</span>
+                            {% if day.is_weekend %}
+                            <span class="en-weekend-badge">Weekend</span>
+                            {% endif %}
+                        </td>
+                        <td data-label="Lunar Date">{{ day.lunar_date }}</td>
+                        <td data-label="Day Pillar">{{ day.day_pillar }}</td>
+                        <td data-label="Zodiac Clash">
+                            {% if day.clashes_with %}Clashes with: {{ day.clashes_with }}{% else %}Not listed{% endif %}
+                        </td>
+                        <td data-label="Almanac">
+                            <a href="/daily-almanac?date={{ day.iso_date }}&amp;scenario={{ guide.scenario_key }}">Full day →</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="en-dates-empty">No traditionally favored dates are listed for this month.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+
+    <section class="en-dates-notes">
+        <h2>How to Use These {{ guide.year }} Dates Thoughtfully</h2>
+        <p>{{ guide.cultural_notes }}</p>
+        <p>
+            <strong>Understanding zodiac clashes:</strong> Each day in the traditional calendar notes
+            one zodiac sign as its daily clash (<em>chong</em>). Readers following family custom
+            often check whether the clash matches the main participants' birth-year animal signs—while
+            treating it gently as cultural reflection rather than a strict rule.
+        </p>
+        <p>
+            To explore a specific date in full detail—including spirits, directions, solar terms,
+            and ten-day views—select <em>Full day →</em> on any row or open the
+            <a href="/daily-almanac">Daily Chinese Almanac</a>.
+        </p>
+        <p class="en-dates-disclaimer">{{ guide.responsible_use }}</p>
+    </section>
+
+    <section class="en-dates-related" aria-labelledby="related-guides-heading">
+        <h2 id="related-guides-heading">Other {{ guide.year }} Auspicious Date Guides</h2>
+        <div class="en-dates-related-grid">
+            {% for other in other_guides %}
+            <a class="en-dates-related-card" href="/auspicious-dates-{{ guide.year }}/{{ other.slug }}">
+                <strong>{{ other.short_label }}</strong>
+                <span>{{ other.total_days }} favored days ({{ other.weekend_days }} weekends)</span>
+            </a>
+            {% endfor %}
+        </div>
+        <p class="en-dates-crosslinks">
+            More cultural tools:
+            <a href="/daily-almanac">Daily Almanac</a> ·
+            <a href="/ask-oracle">Ask the Oracle</a> ·
+            <a href="/oracle-signs">384 Oracle Signs</a> ·
+            <a href="/articles">Articles</a>
+        </p>
+    </section>
+</section>
+{% endblock %}

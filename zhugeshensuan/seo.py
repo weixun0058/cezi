@@ -191,6 +191,14 @@ PAGE_SPECS = {
     ),
 }
 
+AUSPICIOUS_2027_SLUGS = (
+    "wedding",
+    "moving-home",
+    "business-opening",
+    "signing-contracts",
+    "travel",
+)
+
 SITEMAP_PATHS = (
     "/",
     "/ask-oracle",
@@ -478,12 +486,102 @@ def build_sign_detail_seo(base_url: str, *, sign: dict, language: str) -> dict:
     }
 
 
+def build_auspicious_hub_seo(base_url: str, *, year: int = 2027) -> dict:
+    """Build SEO metadata for the English annual auspicious-dates hub page."""
+    title = f"{year} Chinese Auspicious Dates Guide — {SITE_NAME}"
+    description = (
+        f"Browse {year} Chinese almanac guides for weddings, moving home, business "
+        "openings, signing contracts, and travel—with lunar dates and zodiac clashes."
+    )
+    canonical_path = f"/auspicious-dates-{year}"
+    canonical_url = absolute_public_url(base_url, canonical_path)
+    site_url = absolute_public_url(base_url, "/")
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
+    return {
+        "title": title,
+        "description": _trim_description(description, limit=155),
+        "robots": "index,follow",
+        "canonical_url": canonical_url,
+        "alternates": {},
+        "og_type": "website",
+        "og_locale": OG_LOCALES["en"],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
+        "language": "en",
+        "site_name": SITE_NAME,
+        "json_ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": title,
+                "description": _trim_description(description, limit=155),
+                "url": canonical_url,
+                "inLanguage": "en",
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": site_url,
+                },
+            }
+        ],
+    }
+
+
+def build_auspicious_guide_seo(
+    base_url: str,
+    *,
+    slug: str,
+    title: str,
+    description: str,
+    year: int = 2027,
+) -> dict:
+    """Build canonical metadata and conservative WebPage JSON-LD for one annual guide."""
+    if not SLUG_PATTERN.fullmatch(slug):
+        raise ValueError("auspicious guide slug is invalid")
+    clean_description = _trim_description(description, limit=155)
+    canonical_path = f"/auspicious-dates-{year}/{slug}"
+    canonical_url = absolute_public_url(base_url, canonical_path)
+    site_url = absolute_public_url(base_url, "/")
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
+    return {
+        "title": title,
+        "description": clean_description,
+        "robots": "index,follow",
+        "canonical_url": canonical_url,
+        "alternates": {},
+        "og_type": "article",
+        "og_locale": OG_LOCALES["en"],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
+        "language": "en",
+        "site_name": SITE_NAME,
+        "json_ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": title,
+                "description": clean_description,
+                "url": canonical_url,
+                "inLanguage": "en",
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": site_url,
+                },
+            }
+        ],
+    }
+
+
 def build_sitemap_urls(
     base_url: str,
     *,
     article_slugs: tuple[str, ...] = (),
     en_sign_numbers: tuple[int, ...] = (),
     hant_sign_numbers: tuple[int, ...] = (),
+    auspicious_2027_slugs: tuple[str, ...] = (),
 ) -> tuple[str, ...]:
     """Return the approved public sitemap URL set."""
     paths = list(SITEMAP_PATHS)
@@ -505,4 +603,10 @@ def build_sitemap_urls(
             if not isinstance(sign_number, int) or isinstance(sign_number, bool) or sign_number < 1:
                 raise ValueError("sitemap sign number is invalid")
             paths.append(f"/zh-hant/signs/{sign_number}")
+    if auspicious_2027_slugs:
+        paths.append("/auspicious-dates-2027")
+        for slug in auspicious_2027_slugs:
+            if not SLUG_PATTERN.fullmatch(slug):
+                raise ValueError("sitemap auspicious guide slug is invalid")
+            paths.append(f"/auspicious-dates-2027/{slug}")
     return tuple(absolute_public_url(base_url, path) for path in paths)

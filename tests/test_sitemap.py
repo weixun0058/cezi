@@ -17,6 +17,14 @@ EXPECTED_URLS = (
     | {"https://getwiseoracle.com/oracle-signs", "https://getwiseoracle.com/zh-hant/signs"}
     | {f"https://getwiseoracle.com/oracle-signs/{n}" for n in range(1, 385)}
     | {f"https://getwiseoracle.com/zh-hant/signs/{n}" for n in range(1, 385)}
+    | {
+        "https://getwiseoracle.com/auspicious-dates-2027",
+        "https://getwiseoracle.com/auspicious-dates-2027/wedding",
+        "https://getwiseoracle.com/auspicious-dates-2027/moving-home",
+        "https://getwiseoracle.com/auspicious-dates-2027/business-opening",
+        "https://getwiseoracle.com/auspicious-dates-2027/signing-contracts",
+        "https://getwiseoracle.com/auspicious-dates-2027/travel",
+    }
 )
 
 

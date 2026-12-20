@@ -21,9 +21,11 @@
 
 from __future__ import annotations
 
+import calendar
 import json
 import logging
 import re
+from datetime import date, timedelta
 from pathlib import Path
 
 LOGGER = logging.getLogger(__name__)
@@ -45,6 +47,136 @@ LEGAL_MATTERS_NOTICE = {
         "They are not legal advice or a prediction of any case outcome. "
         "Consult a qualified legal professional for decisions about your situation."
     ),
+}
+
+AUSPICIOUS_YEAR = 2027
+
+AUSPICIOUS_GUIDE_SPECS: tuple[dict, ...] = (
+    {
+        "slug": "wedding",
+        "scenario_key": "wedding",
+        "short_label": "Wedding",
+        "eyebrow": "2027 Chinese Almanac Guide",
+        "title": "2027 Auspicious Wedding Dates (Chinese Almanac)",
+        "h1": "Best Days for a Wedding in 2027",
+        "description": (
+            "Browse all traditionally favored wedding dates in 2027 from the Chinese "
+            "almanac, grouped by month with lunar dates, day pillars, and zodiac clashes."
+        ),
+        "focus_summary": (
+            "In traditional Chinese almanac reading, wedding timing focuses on days "
+            "marked as traditionally favored for marriage ceremonies while noting each "
+            "day's zodiac clash. Families commonly start with practical weekend and "
+            "venue dates, then compare lunar dates and clashes as cultural context."
+        ),
+        "cultural_notes": (
+            "The 2027 calendar begins in the closing weeks of the Yang Fire Horse Year "
+            "and enters the Year of the Yin Fire Goat on Lunar New Year. Many couples "
+            "also take extra note of the 7th lunar month, choosing whatever best fits "
+            "their family customs and practical schedule."
+        ),
+        "show_legal_notice": False,
+    },
+    {
+        "slug": "moving-home",
+        "scenario_key": "moving",
+        "short_label": "Moving Home",
+        "eyebrow": "2027 Chinese Almanac Guide",
+        "title": "2027 Auspicious Moving Dates (Chinese Almanac)",
+        "h1": "Best Days to Move Home in 2027",
+        "description": (
+            "Explore every traditionally favored moving date in 2027 from the Chinese "
+            "almanac, including weekend options, lunar dates, day pillars, and zodiac clashes."
+        ),
+        "focus_summary": (
+            "Moving into a new home has long been treated as a meaningful seasonal "
+            "milestone in Chinese calendar culture. These dates reflect days "
+            "traditionally associated with relocating or settling into a new residence."
+        ),
+        "cultural_notes": (
+            "Treat this list as a calm cultural filter after leases, movers, and keys "
+            "are already confirmed. If your preferred weekend is not listed here, check "
+            "the full daily almanac entry for broader context rather than delaying "
+            "necessary plans."
+        ),
+        "show_legal_notice": False,
+    },
+    {
+        "slug": "business-opening",
+        "scenario_key": "business_opening",
+        "short_label": "Business Opening",
+        "eyebrow": "2027 Chinese Almanac Guide",
+        "title": "2027 Business Opening Dates — Chinese Almanac",
+        "h1": "Best Days to Open a Business in 2027",
+        "description": (
+            "See traditionally favored 2027 dates for opening a shop, studio, or new "
+            "business according to the Chinese almanac, with monthly lists and zodiac clashes."
+        ),
+        "focus_summary": (
+            "Traditional opening-day selection marks the symbolic start of a storefront, "
+            "office, or new venture. These 2027 dates highlight days listed as favored "
+            "for grand openings and putting up signage in the classical almanac."
+        ),
+        "cultural_notes": (
+            "Real-world readiness—permits, staffing, inventory, and customer timing—"
+            "always comes first. Almanac dates serve purely as cultural tradition and "
+            "never guarantee revenue or business outcomes."
+        ),
+        "show_legal_notice": False,
+    },
+    {
+        "slug": "signing-contracts",
+        "scenario_key": "signing",
+        "short_label": "Signing Contracts",
+        "eyebrow": "2027 Chinese Almanac Guide",
+        "title": "2027 Contract Signing Dates — Chinese Almanac",
+        "h1": "Best Days for Signing Contracts in 2027",
+        "description": (
+            "Review traditionally favored 2027 dates for signing agreements in the "
+            "Chinese almanac, paired with lunar dates, clashes, and responsible-use guidance."
+        ),
+        "focus_summary": (
+            "In classical almanac traditions, certain days are associated with formal "
+            "agreements, written commitments, and starting clear terms between parties. "
+            "Use this calendar only as historical and cultural reference."
+        ),
+        "cultural_notes": (
+            "Never delay urgent deadlines or rely on a calendar label in place of due "
+            "diligence. Always review terms carefully with qualified advisors before "
+            "signing any binding agreement."
+        ),
+        "show_legal_notice": True,
+    },
+    {
+        "slug": "travel",
+        "scenario_key": "travel",
+        "short_label": "Travel",
+        "eyebrow": "2027 Chinese Almanac Guide",
+        "title": "2027 Auspicious Travel Dates — Chinese Almanac",
+        "h1": "Best Days for Travel in 2027",
+        "description": (
+            "Browse traditionally favored travel departure dates in 2027 from the "
+            "Chinese almanac, organized by month with weekend badges and zodiac clashes."
+        ),
+        "focus_summary": (
+            "Long before modern itineraries, traditional almanacs noted days favored "
+            "for setting out on journeys and smooth departures. Today, many readers "
+            "enjoy checking departure days as a mindful cultural ritual."
+        ),
+        "cultural_notes": (
+            "Safety forecasts, visa rules, transport reliability, and personal rest "
+            "always take priority over calendar symbolism. Pair these listings with the "
+            "full daily almanac when exploring a specific trip date."
+        ),
+        "show_legal_notice": False,
+    },
+)
+
+CHINESE_MONTH_ALIASES: dict[str, int] = {
+    "正": 1,
+    "冬": 11,
+    "腊": 12,
+    "臘": 12,
 }
 
 # 天干拼音（clash_pillar / peng_zu 需要，terms.stems 是阴阳五行非拼音）
@@ -190,14 +322,22 @@ def build_word_to_category(terms: dict) -> dict[str, str]:
 
 
 def chinese_to_int(s: str) -> int:
-    """中文数字转 int。支持 一..九、十/廿/卅 组合。
+    """中文数字转 int。支持 正/冬/腊、一..九、初一..初十、十一..十九、二十/廿一..廿九、三十。
 
-    输入：s - 中文数字字符串（如 "五"、"十七"、"廿三"、"初九"、"三十"）
+    输入：s - 中文数字字符串（如 "正"、"冬"、"腊"、"五"、"初十"、"二十"、"廿三"、"三十"）
     输出：对应整数（无法解析返回 0）
     """
     if not s:
         return 0
-    # 初X（初九）
+    if s in CHINESE_MONTH_ALIASES:
+        return CHINESE_MONTH_ALIASES[s]
+    if s == "初十":
+        return 10
+    if s == "二十":
+        return 20
+    if s == "三十":
+        return 30
+    # 初X（初一..初九）
     if s.startswith("初"):
         return CHINESE_DIGITS.get(s[1:], 0)
     # 十X（十一..十九）/ 十
@@ -208,9 +348,6 @@ def chinese_to_int(s: str) -> int:
     if s.startswith("廿"):
         rest = s[1:]
         return 20 + (CHINESE_DIGITS.get(rest, 0) if rest else 0)
-    # 三十
-    if s == "三十":
-        return 30
     # 单字（一..九）
     return CHINESE_DIGITS.get(s, 0)
 
@@ -731,6 +868,7 @@ class HuangLiEnglish:
         self.scenarios = scenarios
         self._word_to_category = build_word_to_category(terms)
         self._scenario_map = scenarios.get("scenarios", {})
+        self._annual_cache: dict[int, dict] = {}
 
     def translate_daily(self, record: dict, scenario: str = "", debug: bool = False) -> dict:
         """中文 record → 英文 record（端到端组装）。
@@ -837,3 +975,138 @@ class HuangLiEnglish:
                 slim["_missing"] = daily.get("_missing", {})
             results.append(slim)
         return results
+
+    def build_annual_auspicious_calendar(self, huangli, year: int = AUSPICIOUS_YEAR) -> dict:
+        """Build and cache read-only annual auspicious dates across all approved guides."""
+        cached = self._annual_cache.get(year)
+        if cached is not None:
+            return cached
+
+        guide_days: dict[str, dict[int, list[dict]]] = {
+            spec["slug"]: {month: [] for month in range(1, 13)} for spec in AUSPICIOUS_GUIDE_SPECS
+        }
+        lunar_new_year_info = {
+            "iso_date": "",
+            "display_date": "",
+            "weekday": "",
+            "year_pillar": "",
+            "zodiac": "",
+        }
+        closing_year_zodiac = ""
+        closing_year_pillar = ""
+
+        current = date(year, 1, 1)
+        while current.year == year:
+            iso_date = current.isoformat()
+            raw = huangli.generate_daily_readonly(iso_date)
+            if raw:
+                missing: dict = {}
+                lunar_raw = raw.get("lunar_date", "")
+                lunar_en = translate_lunar_date(lunar_raw, self.terms, missing) or ""
+                day_pillar = (
+                    translate_gan_zhi(raw.get("gan_zhi_day", ""), self.terms, missing) or ""
+                )
+                clash = translate_chong_sha(raw.get("chong_sha", ""), self.terms, missing) or {}
+                year_pillar = (
+                    translate_gan_zhi(raw.get("gan_zhi_year", ""), self.terms, missing) or ""
+                )
+                zodiac_en = translate_zodiac(raw.get("zodiac", ""), self.terms, missing) or ""
+
+                if current.month == 1 and current.day == 1:
+                    closing_year_pillar = year_pillar
+                    closing_year_zodiac = zodiac_en
+                if lunar_raw == "正月初一":
+                    lunar_new_year_info = {
+                        "iso_date": iso_date,
+                        "display_date": f"{current.strftime('%B')} {current.day}, {current.year}",
+                        "weekday": current.strftime("%A"),
+                        "year_pillar": year_pillar,
+                        "zodiac": zodiac_en,
+                    }
+
+                weekday_short = current.strftime("%a")
+                is_weekend = current.weekday() in (5, 6)
+                entry_base = {
+                    "iso_date": iso_date,
+                    "display_date": f"{current.strftime('%b')} {current.day}, {current.year}",
+                    "weekday": weekday_short,
+                    "is_weekend": is_weekend,
+                    "lunar_date": lunar_en,
+                    "day_pillar": day_pillar,
+                    "clashes_with": clash.get("clashes_with", ""),
+                }
+
+                for spec in AUSPICIOUS_GUIDE_SPECS:
+                    assessment = assess_scenario(raw, spec["scenario_key"], self._scenario_map)
+                    if assessment and assessment.get("status_code") == "favored":
+                        guide_days[spec["slug"]][current.month].append(entry_base)
+
+            current += timedelta(days=1)
+
+        guides: dict[str, dict] = {}
+        for spec in AUSPICIOUS_GUIDE_SPECS:
+            slug = spec["slug"]
+            months = []
+            total_days = 0
+            weekend_days = 0
+            max_month_count = 0
+            for month_num in range(1, 13):
+                days = guide_days[slug][month_num]
+                count = len(days)
+                wknd = sum(1 for item in days if item["is_weekend"])
+                total_days += count
+                weekend_days += wknd
+                if count > max_month_count:
+                    max_month_count = count
+                months.append(
+                    {
+                        "month_number": month_num,
+                        "month_name": calendar.month_name[month_num],
+                        "short_name": calendar.month_abbr[month_num],
+                        "anchor_id": f"month-{month_num:02d}",
+                        "days": days,
+                        "count": count,
+                        "weekend_count": wknd,
+                    }
+                )
+            peak_months = [
+                m["month_name"]
+                for m in months
+                if m["count"] == max_month_count and max_month_count > 0
+            ]
+            guides[slug] = {
+                **spec,
+                "year": year,
+                "months": months,
+                "total_days": total_days,
+                "weekend_days": weekend_days,
+                "peak_months": peak_months,
+                "peak_month_count": max_month_count,
+                "lunar_new_year": lunar_new_year_info,
+                "closing_year_pillar": closing_year_pillar,
+                "closing_year_zodiac": closing_year_zodiac,
+                "legal_notice": LEGAL_MATTERS_NOTICE["text"] if spec["show_legal_notice"] else "",
+                "responsible_use": RESPONSIBLE_USE_TEXT,
+            }
+
+        calendar_bundle = {
+            "year": year,
+            "lunar_new_year": lunar_new_year_info,
+            "closing_year_pillar": closing_year_pillar,
+            "closing_year_zodiac": closing_year_zodiac,
+            "guides": guides,
+            "guide_order": [spec["slug"] for spec in AUSPICIOUS_GUIDE_SPECS],
+            "responsible_use": RESPONSIBLE_USE_TEXT,
+        }
+        self._annual_cache[year] = calendar_bundle
+        return calendar_bundle
+
+    def list_annual_guides(self, huangli, year: int = AUSPICIOUS_YEAR) -> list[dict]:
+        """Return ordered annual auspicious guides for the hub page."""
+        bundle = self.build_annual_auspicious_calendar(huangli, year=year)
+        return [bundle["guides"][slug] for slug in bundle["guide_order"]]
+
+    def get_annual_guide(self, huangli, slug: str, year: int = AUSPICIOUS_YEAR) -> dict | None:
+        """Return one approved annual auspicious guide by URL slug, or None."""
+        bundle = self.build_annual_auspicious_calendar(huangli, year=year)
+        return bundle["guides"].get(slug)

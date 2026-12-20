@@ -26,9 +26,12 @@ from zoneinfo import ZoneInfo
 from flask import Blueprint, abort, current_app, g, render_template
 from markupsafe import Markup
 
+from ..huangli_english import AUSPICIOUS_YEAR
 from ..seo import (
     build_article_seo,
     build_articles_index_seo,
+    build_auspicious_guide_seo,
+    build_auspicious_hub_seo,
     build_page_seo,
     build_sign_detail_seo,
     build_signs_index_seo,
@@ -158,6 +161,54 @@ def en_daily_almanac():
         "daily_almanac.html",
         "en.almanac",
         initial_almanac=_load_initial_daily_almanac(),
+    )
+
+
+@pages_en_bp.get("/auspicious-dates-2027")
+def en_auspicious_2027_hub():
+    """2027 英文吉日专题汇总页"""
+    huangli_en = current_app.extensions["huangli_en"]
+    huangli = current_app.extensions["huangli"]
+    bundle = huangli_en.build_annual_auspicious_calendar(huangli, year=AUSPICIOUS_YEAR)
+    guides = [bundle["guides"][slug] for slug in bundle["guide_order"]]
+    seo = build_auspicious_hub_seo(current_app.config["SITE_BASE_URL"], year=AUSPICIOUS_YEAR)
+    return _render_en(
+        "auspicious_dates_hub.html",
+        "en.almanac",
+        seo=seo,
+        year=AUSPICIOUS_YEAR,
+        lunar_new_year=bundle["lunar_new_year"],
+        guides=guides,
+        responsible_use=bundle["responsible_use"],
+    )
+
+
+@pages_en_bp.get("/auspicious-dates-2027/<slug>")
+def en_auspicious_2027_detail(slug: str):
+    """2027 英文单场景吉日专题页"""
+    huangli_en = current_app.extensions["huangli_en"]
+    huangli = current_app.extensions["huangli"]
+    guide = huangli_en.get_annual_guide(huangli, slug, year=AUSPICIOUS_YEAR)
+    if guide is None:
+        abort(404)
+    other_guides = [
+        item
+        for item in huangli_en.list_annual_guides(huangli, year=AUSPICIOUS_YEAR)
+        if item["slug"] != slug
+    ]
+    seo = build_auspicious_guide_seo(
+        current_app.config["SITE_BASE_URL"],
+        slug=guide["slug"],
+        title=guide["title"],
+        description=guide["description"],
+        year=AUSPICIOUS_YEAR,
+    )
+    return _render_en(
+        "auspicious_dates_detail.html",
+        "en.almanac",
+        seo=seo,
+        guide=guide,
+        other_guides=other_guides,
     )
 
 

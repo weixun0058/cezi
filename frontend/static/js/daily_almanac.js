@@ -482,12 +482,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const day = String(now.getDate()).padStart(2, '0');
         return `${year}-${month}-${day}`;
     })();
+    const queryParams = new URLSearchParams(window.location.search);
+    const queryDate = queryParams.get('date') || '';
+    const queryScenario = queryParams.get('scenario') || '';
+    const hasValidQueryDate = /^\d{4}-\d{2}-\d{2}$/.test(queryDate);
+    const validScenarios = Array.from(scenarioInput.options).map((opt) => opt.value);
+    const hasValidQueryScenario = Boolean(queryScenario) && validScenarios.includes(queryScenario);
+
     const initialDate = app.dataset.initialDate || '';
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         loadAlmanac();
     });
-    if (initialDate && !results.hidden) {
+    if (hasValidQueryDate || hasValidQueryScenario) {
+        dateInput.value = hasValidQueryDate ? queryDate : (initialDate || localToday);
+        if (hasValidQueryScenario) scenarioInput.value = queryScenario;
+        loadAlmanac();
+    } else if (initialDate && !results.hidden) {
         dateInput.value = initialDate;
         if (localToday !== initialDate) {
             dateInput.value = localToday;

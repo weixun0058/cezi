@@ -226,3 +226,27 @@ def test_2026_full_year_no_chinese_leak(app):
 
     assert reviewed_spirit_seen
     assert hidden_spirit_seen
+
+
+def test_translate_lunar_date_covers_special_months_days_and_all_2027(tmp_path):
+    from zhugeshensuan.huangli import HuangLi
+
+    terms = load_huangli_terms(TERMS_PATH)
+    missing = {}
+    assert translate_lunar_date("正月初一", terms, missing) == "1st Lunar Month, Day 1"
+    assert translate_lunar_date("四月初十", terms, missing) == "4th Lunar Month, Day 10"
+    assert translate_lunar_date("七月二十", terms, missing) == "7th Lunar Month, Day 20"
+    assert translate_lunar_date("冬月初八", terms, missing) == "11th Lunar Month, Day 8"
+    assert translate_lunar_date("腊月廿九", terms, missing) == "12th Lunar Month, Day 29"
+    assert not missing
+
+    huangli = HuangLi(tmp_path / "huangli.db")
+    day = datetime(2027, 1, 1)
+    while day.year == 2027:
+        record = huangli.generate_daily_readonly(day.strftime("%Y-%m-%d"))
+        assert record is not None
+        translated = translate_lunar_date(record["lunar_date"], terms, missing)
+        assert translated and "Lunar Month, Day " in translated
+        assert not _contains_cjk(translated)
+        day += timedelta(days=1)
+    assert not missing
