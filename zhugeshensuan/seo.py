@@ -349,8 +349,143 @@ def build_article_seo(base_url: str, article: Article) -> dict:
     }
 
 
-def build_sitemap_urls(base_url: str, *, article_slugs: tuple[str, ...] = ()) -> tuple[str, ...]:
-    """Return the deliberately small, approved public sitemap URL set."""
+def _trim_description(text: str, limit: int = 155) -> str:
+    compact = " ".join(str(text or "").split())
+    if len(compact) <= limit:
+        return compact
+    trimmed = compact[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,.;:—-")
+    if not trimmed:
+        trimmed = compact[: limit - 1].rstrip()
+    return f"{trimmed}…"
+
+
+def build_signs_index_seo(base_url: str, *, language: str) -> dict:
+    """Build SEO metadata for the English or Traditional Chinese 384-sign library."""
+    if language == "zh-Hant":
+        title = "諸葛神算 384 籤全覽 — 繁體籤詩與文化解讀"
+        description = (
+            "完整收錄諸葛神算 384 支繁體籤詩與文化解讀，可依籤號查閱事業、財運、"
+            "感情、健康與學業的反思視角，僅供傳統文化參考。"
+        )
+        canonical_path = "/zh-hant/signs"
+    else:
+        title = "All 384 Zhuge Oracle Signs — Complete Cultural Library"
+        description = (
+            "Browse all 384 classical Zhuge Oracle signs with poetic verses and "
+            "cultural reflections across career, wealth, love, health, and study."
+        )
+        canonical_path = "/oracle-signs"
+
+    canonical_url = absolute_public_url(base_url, canonical_path)
+    site_url = absolute_public_url(base_url, "/")
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
+    alternates = {
+        "en": absolute_public_url(base_url, "/oracle-signs"),
+        "zh-Hant": absolute_public_url(base_url, "/zh-hant/signs"),
+        "x-default": absolute_public_url(base_url, "/oracle-signs"),
+    }
+    return {
+        "title": title,
+        "description": description,
+        "robots": "index,follow",
+        "canonical_url": canonical_url,
+        "alternates": alternates,
+        "og_type": "website",
+        "og_locale": OG_LOCALES[language],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
+        "language": language,
+        "site_name": SITE_NAME,
+        "json_ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": title,
+                "description": description,
+                "url": canonical_url,
+                "inLanguage": language,
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": site_url,
+                },
+            }
+        ],
+    }
+
+
+def build_sign_detail_seo(base_url: str, *, sign: dict, language: str) -> dict:
+    """Build unique, conservative SEO metadata for one Zhuge Oracle sign page."""
+    sign_number = int(sign["sign_number"])
+    sign_text = str(sign.get("sign_text", "") or "")
+    interpretation = str(sign.get("interpretation1", "") or "")
+    if language == "zh-Hant":
+        title = f"諸葛神算第{sign_number}籤 — 籤詩解籤與文化解讀"
+        description = _trim_description(
+            f"諸葛神算第{sign_number}籤：{sign_text} {interpretation}",
+            limit=110,
+        )
+        canonical_path = f"/zh-hant/signs/{sign_number}"
+    else:
+        first_line = next((ln.strip() for ln in sign_text.splitlines() if ln.strip()), "")
+        branded_title = f"Zhuge Oracle Sign #{sign_number} — Meaning & Verse | {SITE_NAME}"
+        title = (
+            branded_title
+            if len(branded_title) <= MAX_ARTICLE_TITLE_WITH_BRAND
+            else f"Zhuge Oracle Sign #{sign_number} — Meaning & Verse"
+        )
+        snippet = f'"{first_line}" — {interpretation}' if first_line else interpretation
+        description = _trim_description(snippet, limit=155)
+        canonical_path = f"/oracle-signs/{sign_number}"
+
+    canonical_url = absolute_public_url(base_url, canonical_path)
+    site_url = absolute_public_url(base_url, "/")
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
+    alternates = {
+        "en": absolute_public_url(base_url, f"/oracle-signs/{sign_number}"),
+        "zh-Hant": absolute_public_url(base_url, f"/zh-hant/signs/{sign_number}"),
+        "x-default": absolute_public_url(base_url, f"/oracle-signs/{sign_number}"),
+    }
+    return {
+        "title": title,
+        "description": description,
+        "robots": "index,follow",
+        "canonical_url": canonical_url,
+        "alternates": alternates,
+        "og_type": "article",
+        "og_locale": OG_LOCALES[language],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
+        "language": language,
+        "site_name": SITE_NAME,
+        "json_ld": [
+            {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
+                "name": title,
+                "description": description,
+                "url": canonical_url,
+                "inLanguage": language,
+                "isPartOf": {
+                    "@type": "WebSite",
+                    "name": SITE_NAME,
+                    "url": site_url,
+                },
+            }
+        ],
+    }
+
+
+def build_sitemap_urls(
+    base_url: str,
+    *,
+    article_slugs: tuple[str, ...] = (),
+    en_sign_numbers: tuple[int, ...] = (),
+    hant_sign_numbers: tuple[int, ...] = (),
+) -> tuple[str, ...]:
+    """Return the approved public sitemap URL set."""
     paths = list(SITEMAP_PATHS)
     if article_slugs:
         paths.append("/articles")
@@ -358,4 +493,16 @@ def build_sitemap_urls(base_url: str, *, article_slugs: tuple[str, ...] = ()) ->
             if not SLUG_PATTERN.fullmatch(slug):
                 raise ValueError("sitemap article slug is invalid")
             paths.append(f"/articles/{slug}")
+    if en_sign_numbers:
+        paths.append("/oracle-signs")
+        for sign_number in en_sign_numbers:
+            if not isinstance(sign_number, int) or isinstance(sign_number, bool) or sign_number < 1:
+                raise ValueError("sitemap sign number is invalid")
+            paths.append(f"/oracle-signs/{sign_number}")
+    if hant_sign_numbers:
+        paths.append("/zh-hant/signs")
+        for sign_number in hant_sign_numbers:
+            if not isinstance(sign_number, int) or isinstance(sign_number, bool) or sign_number < 1:
+                raise ValueError("sitemap sign number is invalid")
+            paths.append(f"/zh-hant/signs/{sign_number}")
     return tuple(absolute_public_url(base_url, path) for path in paths)

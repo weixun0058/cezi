@@ -871,6 +871,230 @@ a:hover { border-bottom-color: var(--wo-accent); }
 }
 
 /* ============================================================
+   384 Oracle Signs Public Library
+   ============================================================ */
+
+.en-signs-library,
+.en-sign-detail {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.en-signs-hero {
+    margin-bottom: 1.75rem;
+}
+
+.en-signs-intro,
+.en-sign-note {
+    color: var(--wo-text-soft);
+    font-size: 1.05rem;
+    max-width: 720px;
+}
+
+.en-signs-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.1rem;
+}
+
+.en-signs-lang-link {
+    font-weight: 600;
+    color: var(--wo-accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+}
+
+.en-signs-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 2rem;
+}
+
+.en-signs-jumps a {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--wo-border);
+    border-radius: 999px;
+    background: var(--wo-surface);
+    color: var(--wo-text);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.en-signs-jumps a:hover {
+    border-color: var(--wo-accent);
+    color: var(--wo-accent);
+}
+
+.en-signs-group {
+    margin-bottom: 2.25rem;
+}
+
+.en-signs-group h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.9rem;
+}
+
+.en-signs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.en-sign-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--wo-border);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface);
+    color: var(--wo-text);
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s;
+}
+
+.en-sign-card:hover {
+    border-color: var(--wo-accent);
+    transform: translateY(-1px);
+}
+
+.en-sign-card-num {
+    font-family: var(--wo-font-serif);
+    font-weight: 700;
+    color: var(--wo-accent);
+    font-size: 0.95rem;
+}
+
+.en-sign-card-preview {
+    font-size: 0.9rem;
+    color: var(--wo-text-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.en-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: var(--wo-text-soft);
+}
+
+.en-sign-header {
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--wo-border);
+    margin-bottom: 1.75rem;
+}
+
+.en-sign-verse-block {
+    margin-bottom: 1.75rem;
+}
+
+.en-sign-verse {
+    margin: 0.75rem 0 0;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--wo-border);
+    border-left: 4px solid var(--wo-accent);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface);
+    font-family: var(--wo-font-serif);
+    font-size: 1.2rem;
+    line-height: 1.75;
+    color: var(--wo-ink);
+}
+
+.en-sign-verse p {
+    margin: 0.2rem 0;
+}
+
+.en-sign-overview {
+    margin-bottom: 2rem;
+}
+
+.en-sign-areas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.9rem;
+}
+
+.en-sign-area-card {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--wo-border);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface);
+}
+
+.en-sign-area-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+    color: var(--wo-accent);
+}
+
+.en-sign-area-card p {
+    margin: 0;
+}
+
+.en-sign-cta {
+    margin-top: 2.25rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--wo-border);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface-alt);
+}
+
+.en-sign-cta h2 {
+    margin-top: 0;
+}
+
+.en-sign-pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--wo-border);
+}
+
+.en-sign-pager-link,
+.en-sign-pager-all {
+    font-weight: 600;
+    color: var(--wo-accent);
+    text-decoration: none;
+}
+
+.en-sign-pager-spacer {
+    min-width: 6rem;
+}
+
+@media (max-width: 640px) {
+    .en-signs-grid,
+    .en-sign-areas-grid {
+        grid-template-columns: 1fr;
+    }
+    .en-sign-verse {
+        font-size: 1.08rem;
+        padding: 1rem 1.1rem;
+    }
+    .en-sign-pager {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .en-sign-pager-spacer {
+        display: none;
+    }
+}
+
+/* ============================================================
    页脚
    ============================================================ */
 

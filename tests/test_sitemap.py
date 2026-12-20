@@ -1,6 +1,6 @@
 from xml.etree import ElementTree
 
-EXPECTED_URLS = {
+CORE_URLS = {
     "https://getwiseoracle.com/",
     "https://getwiseoracle.com/ask-oracle",
     "https://getwiseoracle.com/daily-almanac",
@@ -11,6 +11,13 @@ EXPECTED_URLS = {
     "https://getwiseoracle.com/zh-hant/almanac",
     "https://getwiseoracle.com/zh-hant/bazi",
 }
+
+EXPECTED_URLS = (
+    CORE_URLS
+    | {"https://getwiseoracle.com/oracle-signs", "https://getwiseoracle.com/zh-hant/signs"}
+    | {f"https://getwiseoracle.com/oracle-signs/{n}" for n in range(1, 385)}
+    | {f"https://getwiseoracle.com/zh-hant/signs/{n}" for n in range(1, 385)}
+)
 
 
 def test_sitemap_is_valid_xml_with_exact_public_url_set(client):

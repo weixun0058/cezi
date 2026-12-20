@@ -1,0 +1,39 @@
+{% extends "en/base.html" %}
+
+{% block content %}
+<section class="en-signs-library">
+    <header class="en-signs-hero">
+        <p class="en-eyebrow">Complete Cultural Archive</p>
+        <h1>All {{ total_signs }} Zhuge Oracle Signs</h1>
+        <p class="en-signs-intro">
+            Explore the full classical collection of Zhuge Shensuan verses—each presented
+            with cultural commentary across career, wealth, relationships, health, study,
+            and general outlook. Read them as a mirror for reflection, not a fixed prediction.
+        </p>
+        <p class="en-signs-cta-row">
+            <a href="/ask-oracle" class="en-btn">Draw a Sign for Yourself</a>
+            <a href="/zh-hant/signs" class="en-signs-lang-link">瀏覽繁體中文 384 籤全覽 →</a>
+        </p>
+    </header>
+
+    <nav class="en-signs-jumps" aria-label="Jump to sign range">
+        {% for group in groups %}
+        <a href="#{{ group.id }}">{{ group.label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% for group in groups %}
+    <section class="en-signs-group" id="{{ group.id }}">
+        <h2>Signs {{ group.label }}</h2>
+        <div class="en-signs-grid">
+            {% for sign in group.signs %}
+            <a class="en-sign-card" href="/oracle-signs/{{ sign.sign_number }}">
+                <span class="en-sign-card-num">Sign #{{ sign.sign_number }}</span>
+                <span class="en-sign-card-preview">{{ sign.preview }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</section>
+{% endblock %}

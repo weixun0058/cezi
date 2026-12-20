@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang|default('zh-Hant') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'partials/seo_head.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wise_oracle.css') }}">
+</head>
+<body>
+    <a class="en-skip-link" href="#main-content">跳至主要內容</a>
+    <header class="en-header">
+        <nav class="en-nav">
+            <a href="/zh-hant" class="en-brand">明照玄鑑</a>
+            <div class="en-nav-links">
+                <a href="/zh-hant/divination">算事</a>
+                <a href="/zh-hant/almanac">黃曆</a>
+                <a href="/zh-hant/bazi">論命</a>
+                <a href="/zh-hant/signs" aria-current="page">384 籤</a>
+            </div>
+            <div id="lang-switcher" class="lang-switcher" aria-label="語言切換"></div>
+        </nav>
+    </header>
+
+    <main class="en-main" id="main-content" tabindex="-1">
+        <section class="en-signs-library">
+            <header class="en-signs-hero">
+                <p class="en-eyebrow">傳統文化典藏</p>
+                <h1>諸葛神算 {{ total_signs }} 籤全覽</h1>
+                <p class="en-signs-intro">
+                    完整收錄諸葛神算 384 支繁體籤詩與文化解讀，可依籤號瀏覽整體寓意，以及事業、財運、情感、健康與學業的反思視角。
+                </p>
+                <p class="en-signs-cta-row">
+                    <a href="/zh-hant/divination" class="en-btn">誠心起籤問事</a>
+                    <a href="/oracle-signs" class="en-signs-lang-link">View English 384 Signs →</a>
+                </p>
+            </header>
+
+            <nav class="en-signs-jumps" aria-label="籤號快速跳轉">
+                {% for group in groups %}
+                <a href="#{{ group.id }}">{{ group.label }}</a>
+                {% endfor %}
+            </nav>
+
+            {% for group in groups %}
+            <section class="en-signs-group" id="{{ group.id }}">
+                <h2>第 {{ group.label }} 籤</h2>
+                <div class="en-signs-grid">
+                    {% for sign in group.signs %}
+                    <a class="en-sign-card" href="/zh-hant/signs/{{ sign.sign_number }}">
+                        <span class="en-sign-card-num">第 {{ sign.sign_number }} 籤</span>
+                        <span class="en-sign-card-preview">{{ sign.preview }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer class="en-footer">
+        <div class="en-footer-content">
+            <nav class="en-footer-nav">
+                <a href="/zh-hant">繁體首頁</a>
+                <a href="/zh-hant/divination">算事</a>
+                <a href="/zh-hant/almanac">黃曆</a>
+                <a href="/zh-hant/bazi">論命</a>
+                <a href="/oracle-signs">English</a>
+            </nav>
+            <p class="en-responsible-use">{{ disclaimer }}</p>
+            <p class="en-copyright">&copy; 2026 Wise Oracle · 明照玄鑑</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/lang/lang_switcher.js') }}"></script>
+</body>
+</html>

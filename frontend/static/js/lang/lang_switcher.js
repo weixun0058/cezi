@@ -49,6 +49,20 @@
   function targetPath(language, currentPath) {
     var current = currentLanguage(currentPath);
 
+    var enSignMatch = currentPath.match(/^\/oracle-signs(?:\/(\d+))?$/);
+    if (enSignMatch) {
+      if (language === 'en') return currentPath;
+      return '/' + language + '/signs' + (enSignMatch[1] ? '/' + enSignMatch[1] : '');
+    }
+
+    var zhSignMatch = currentPath.match(/^\/(?:zh-hans|zh-hant)\/signs(?:\/(\d+))?$/);
+    if (zhSignMatch) {
+      if (language === 'en') {
+        return '/oracle-signs' + (zhSignMatch[1] ? '/' + zhSignMatch[1] : '');
+      }
+      return '/' + language + '/signs' + (zhSignMatch[1] ? '/' + zhSignMatch[1] : '');
+    }
+
     if (language === 'en') {
       if (current === 'en') return currentPath;
       return CHINESE_PAGE_TO_ENGLISH_PAGE[chinesePageFromPath(currentPath)] || '/';

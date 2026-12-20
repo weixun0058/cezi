@@ -12,7 +12,14 @@ def sitemap():
     article_slugs = tuple(
         article.slug for article in current_app.extensions["articles"].list_public()
     )
-    urls = build_sitemap_urls(current_app.config["SITE_BASE_URL"], article_slugs=article_slugs)
+    en_sign_numbers = tuple(sorted(current_app.extensions["english_signs"].keys()))
+    hant_sign_numbers = tuple(sorted(current_app.extensions["database"].gua_hant_index.keys()))
+    urls = build_sitemap_urls(
+        current_app.config["SITE_BASE_URL"],
+        article_slugs=article_slugs,
+        en_sign_numbers=en_sign_numbers,
+        hant_sign_numbers=hant_sign_numbers,
+    )
     return Response(
         render_template("sitemap.xml", urls=urls),
         content_type="application/xml; charset=utf-8",

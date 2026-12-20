@@ -19,10 +19,11 @@ from ..i18n_utils import (
     LANGS,
     PAGE_TEMPLATES,
     PAGE_URL_NAMES,
+    get_disclaimer,
     html_lang_for,
     localize_chinese_html,
 )
-from ..seo import build_page_seo
+from ..seo import build_page_seo, build_sign_detail_seo, build_signs_index_seo
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -47,6 +48,66 @@ def lang_index(lang: str):
             seo=build_page_seo(current_app.config["SITE_BASE_URL"], f"{lang}.home"),
         ),
         lang,
+    )
+
+
+@pages_bp.get("/zh-hant/signs")
+def hant_signs_index():
+    """繁体 384 签公开图鉴目录页。"""
+    signs_map = current_app.extensions["database"].gua_hant_index
+    ordered = [signs_map[number] for number in sorted(signs_map)]
+    groups = []
+    for start in range(0, len(ordered), 48):
+        chunk = ordered[start : start + 48]
+        if chunk:
+            groups.append(
+                {
+                    "id": f"signs-{chunk[0]['sign_number']}-{chunk[-1]['sign_number']}",
+                    "label": f"{chunk[0]['sign_number']}–{chunk[-1]['sign_number']}",
+                    "signs": [
+                        {
+                            "sign_number": sign["sign_number"],
+                            "preview": str(sign.get("sign_text", "")).strip(),
+                        }
+                        for sign in chunk
+                    ],
+                }
+            )
+    g.lang = "zh-hant"
+    return render_template(
+        "zh_hant_signs_index.html",
+        current_lang="zh-hant",
+        html_lang="zh-Hant",
+        seo=build_signs_index_seo(current_app.config["SITE_BASE_URL"], language="zh-Hant"),
+        groups=groups,
+        total_signs=len(ordered),
+        disclaimer=get_disclaimer("zh-hant"),
+    )
+
+
+@pages_bp.get("/zh-hant/signs/<int:sign_number>")
+def hant_sign_detail(sign_number: int):
+    """繁体单签公开文化解读页。"""
+    signs_map = current_app.extensions["database"].gua_hant_index
+    sign = current_app.extensions["database"].get_gua_info(sign_number, lang="zh-hant")
+    if sign is None:
+        abort(404)
+    prev_sign = sign_number - 1 if (sign_number - 1) in signs_map else None
+    next_sign = sign_number + 1 if (sign_number + 1) in signs_map else None
+    g.lang = "zh-hant"
+    return render_template(
+        "zh_hant_sign_detail.html",
+        current_lang="zh-hant",
+        html_lang="zh-Hant",
+        seo=build_sign_detail_seo(
+            current_app.config["SITE_BASE_URL"],
+            sign=sign,
+            language="zh-Hant",
+        ),
+        sign=sign,
+        prev_sign=prev_sign,
+        next_sign=next_sign,
+        disclaimer=get_disclaimer("zh-hant"),
     )
 
 

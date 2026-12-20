@@ -26,7 +26,13 @@ from zoneinfo import ZoneInfo
 from flask import Blueprint, abort, current_app, g, render_template
 from markupsafe import Markup
 
-from ..seo import build_article_seo, build_articles_index_seo, build_page_seo
+from ..seo import (
+    build_article_seo,
+    build_articles_index_seo,
+    build_page_seo,
+    build_sign_detail_seo,
+    build_signs_index_seo,
+)
 
 pages_en_bp = Blueprint("pages_en", __name__)
 
@@ -77,6 +83,72 @@ def en_ask_oracle():
     """英文算事页（Ask the Oracle）"""
     related_articles = current_app.extensions["articles"].list_public()[:3]
     return _render_en("ask_oracle.html", "en.oracle", related_articles=related_articles)
+
+
+@pages_en_bp.get("/oracle-signs")
+def en_oracle_signs_index():
+    """英文 384 签公开图鉴目录页"""
+    signs_map = current_app.extensions["english_signs"]
+    ordered = [signs_map[number] for number in sorted(signs_map)]
+    groups = []
+    for start in range(0, len(ordered), 48):
+        chunk = ordered[start : start + 48]
+        if chunk:
+            groups.append(
+                {
+                    "id": f"signs-{chunk[0]['sign_number']}-{chunk[-1]['sign_number']}",
+                    "label": f"{chunk[0]['sign_number']}–{chunk[-1]['sign_number']}",
+                    "signs": [
+                        {
+                            "sign_number": sign["sign_number"],
+                            "preview": next(
+                                (
+                                    line.strip()
+                                    for line in str(sign.get("sign_text", "")).splitlines()
+                                    if line.strip()
+                                ),
+                                "",
+                            ),
+                        }
+                        for sign in chunk
+                    ],
+                }
+            )
+    seo = build_signs_index_seo(current_app.config["SITE_BASE_URL"], language="en")
+    return _render_en(
+        "oracle_signs_index.html",
+        "en.oracle",
+        seo=seo,
+        groups=groups,
+        total_signs=len(ordered),
+    )
+
+
+@pages_en_bp.get("/oracle-signs/<int:sign_number>")
+def en_oracle_sign_detail(sign_number: int):
+    """英文单签公开文化解读页"""
+    signs_map = current_app.extensions["english_signs"]
+    sign = signs_map.get(sign_number)
+    if sign is None:
+        abort(404)
+    prev_sign = sign_number - 1 if (sign_number - 1) in signs_map else None
+    next_sign = sign_number + 1 if (sign_number + 1) in signs_map else None
+    seo = build_sign_detail_seo(
+        current_app.config["SITE_BASE_URL"],
+        sign=sign,
+        language="en",
+    )
+    return _render_en(
+        "oracle_sign_detail.html",
+        "en.oracle",
+        seo=seo,
+        sign=sign,
+        verse_lines=[
+            line.strip() for line in str(sign.get("sign_text", "")).splitlines() if line.strip()
+        ],
+        prev_sign=prev_sign,
+        next_sign=next_sign,
+    )
 
 
 @pages_en_bp.get("/daily-almanac")

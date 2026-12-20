@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang|default('zh-Hant') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'partials/seo_head.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wise_oracle.css') }}">
+</head>
+<body>
+    <a class="en-skip-link" href="#main-content">跳至主要內容</a>
+    <header class="en-header">
+        <nav class="en-nav">
+            <a href="/zh-hant" class="en-brand">明照玄鑑</a>
+            <div class="en-nav-links">
+                <a href="/zh-hant/divination">算事</a>
+                <a href="/zh-hant/almanac">黃曆</a>
+                <a href="/zh-hant/bazi">論命</a>
+                <a href="/zh-hant/signs">384 籤</a>
+            </div>
+            <div id="lang-switcher" class="lang-switcher" aria-label="語言切換"></div>
+        </nav>
+    </header>
+
+    <main class="en-main" id="main-content" tabindex="-1">
+        <article class="en-sign-detail">
+            <nav class="en-breadcrumb" aria-label="目前位置">
+                <a href="/zh-hant">繁體首頁</a>
+                <span aria-hidden="true">/</span>
+                <a href="/zh-hant/signs">384 籤全覽</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">第 {{ sign.sign_number }} 籤</span>
+            </nav>
+
+            <header class="en-sign-header">
+                <p class="en-eyebrow">諸葛神算 · 繁體籤詩</p>
+                <h1>諸葛神算第 {{ sign.sign_number }} 籤</h1>
+                <p class="en-sign-note">{{ disclaimer }}</p>
+            </header>
+
+            <section class="en-sign-verse-block" aria-label="籤詩正文">
+                <h2>籤詩</h2>
+                <blockquote class="en-sign-verse">
+                    <p>{{ sign.sign_text }}</p>
+                </blockquote>
+            </section>
+
+            <section class="en-sign-overview">
+                <h2>解籤詳解</h2>
+                <p>{{ sign.interpretation1 }}</p>
+            </section>
+
+            <section class="en-sign-areas" aria-label="分項解讀">
+                <h2>分項文化解讀</h2>
+                <div class="en-sign-areas-grid">
+                    <section class="en-sign-area-card">
+                        <h3>事業</h3>
+                        <p>{{ sign.career }}</p>
+                    </section>
+                    <section class="en-sign-area-card">
+                        <h3>財運</h3>
+                        <p>{{ sign.wealth }}</p>
+                    </section>
+                    <section class="en-sign-area-card">
+                        <h3>情感</h3>
+                        <p>{{ sign.love }}</p>
+                    </section>
+                    <section class="en-sign-area-card">
+                        <h3>健康</h3>
+                        <p>{{ sign.health }}</p>
+                    </section>
+                    <section class="en-sign-area-card">
+                        <h3>學業</h3>
+                        <p>{{ sign.study }}</p>
+                    </section>
+                    <section class="en-sign-area-card">
+                        <h3>總覽</h3>
+                        <p>{{ sign.general }}</p>
+                    </section>
+                </div>
+            </section>
+
+            <section class="en-sign-cta">
+                <h2>心中自有疑問？</h2>
+                <p>靜心默念一事，以三字起籤，從 384 支傳統籤詩中尋得一則屬於當下的省思線索。</p>
+                <p class="en-signs-cta-row">
+                    <a href="/zh-hant/divination" class="en-btn">前往三字起籤</a>
+                    <a href="/zh-hant/almanac" class="en-signs-lang-link">查看今日黃曆 →</a>
+                    <a href="/oracle-signs/{{ sign.sign_number }}" class="en-signs-lang-link">English Sign #{{ sign.sign_number }} →</a>
+                </p>
+            </section>
+
+            <nav class="en-sign-pager" aria-label="前後籤導覽">
+                {% if prev_sign %}
+                <a href="/zh-hant/signs/{{ prev_sign }}" class="en-sign-pager-link">← 第 {{ prev_sign }} 籤</a>
+                {% else %}
+                <span class="en-sign-pager-spacer"></span>
+                {% endif %}
+                <a href="/zh-hant/signs" class="en-sign-pager-all">返回 384 籤全覽</a>
+                {% if next_sign %}
+                <a href="/zh-hant/signs/{{ next_sign }}" class="en-sign-pager-link">第 {{ next_sign }} 籤 →</a>
+                {% else %}
+                <span class="en-sign-pager-spacer"></span>
+                {% endif %}
+            </nav>
+        </article>
+    </main>
+
+    <footer class="en-footer">
+        <div class="en-footer-content">
+            <nav class="en-footer-nav">
+                <a href="/zh-hant">繁體首頁</a>
+                <a href="/zh-hant/divination">算事</a>
+                <a href="/zh-hant/almanac">黃曆</a>
+                <a href="/zh-hant/bazi">論命</a>
+                <a href="/zh-hant/signs">384 籤</a>
+                <a href="/oracle-signs/{{ sign.sign_number }}">English</a>
+            </nav>
+            <p class="en-responsible-use">{{ disclaimer }}</p>
+            <p class="en-copyright">&copy; 2026 Wise Oracle · 明照玄鑑</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/lang/lang_switcher.js') }}"></script>
+</body>
+</html>

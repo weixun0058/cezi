@@ -1,0 +1,93 @@
+{% extends "en/base.html" %}
+
+{% block content %}
+<article class="en-sign-detail">
+    <nav class="en-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/oracle-signs">384 Oracle Signs</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Sign #{{ sign.sign_number }}</span>
+    </nav>
+
+    <header class="en-sign-header">
+        <p class="en-eyebrow">Zhuge Shensuan · Classical Verse</p>
+        <h1>Zhuge Oracle Sign #{{ sign.sign_number }}</h1>
+        <p class="en-sign-note">
+            Read this sign as traditional cultural poetry and a prompt for reflection—not
+            as a guarantee or professional advice.
+        </p>
+    </header>
+
+    <section class="en-sign-verse-block" aria-label="Oracle verse">
+        <h2>Verse</h2>
+        <blockquote class="en-sign-verse">
+            {% for line in verse_lines %}
+            <p>{{ line }}</p>
+            {% endfor %}
+        </blockquote>
+    </section>
+
+    <section class="en-sign-overview">
+        <h2>Overview Interpretation</h2>
+        <p>{{ sign.interpretation1 }}</p>
+    </section>
+
+    <section class="en-sign-areas" aria-label="Six reflection lenses">
+        <h2>Cultural Reflection by Area</h2>
+        <div class="en-sign-areas-grid">
+            <section class="en-sign-area-card">
+                <h3>Career</h3>
+                <p>{{ sign.career }}</p>
+            </section>
+            <section class="en-sign-area-card">
+                <h3>Wealth</h3>
+                <p>{{ sign.wealth }}</p>
+            </section>
+            <section class="en-sign-area-card">
+                <h3>Love &amp; Relationships</h3>
+                <p>{{ sign.love }}</p>
+            </section>
+            <section class="en-sign-area-card">
+                <h3>Health</h3>
+                <p>{{ sign.health }}</p>
+            </section>
+            <section class="en-sign-area-card">
+                <h3>Study &amp; Learning</h3>
+                <p>{{ sign.study }}</p>
+            </section>
+            <section class="en-sign-area-card">
+                <h3>General Outlook</h3>
+                <p>{{ sign.general }}</p>
+            </section>
+        </div>
+    </section>
+
+    <section class="en-sign-cta">
+        <h2>Holding a Question of Your Own?</h2>
+        <p>
+            Pause, keep one question quietly in mind, and offer three spontaneous words or
+            numbers to draw your own sign from the 384 verses.
+        </p>
+        <p class="en-signs-cta-row">
+            <a href="/ask-oracle" class="en-btn">Ask the Oracle</a>
+            <a href="/daily-almanac" class="en-signs-lang-link">Daily Chinese Almanac →</a>
+            <a href="/articles" class="en-signs-lang-link">Cultural Articles →</a>
+        </p>
+    </section>
+
+    <nav class="en-sign-pager" aria-label="Adjacent signs">
+        {% if prev_sign %}
+        <a href="/oracle-signs/{{ prev_sign }}" class="en-sign-pager-link">← Sign #{{ prev_sign }}</a>
+        {% else %}
+        <span class="en-sign-pager-spacer"></span>
+        {% endif %}
+        <a href="/oracle-signs" class="en-sign-pager-all">All 384 Signs</a>
+        {% if next_sign %}
+        <a href="/oracle-signs/{{ next_sign }}" class="en-sign-pager-link">Sign #{{ next_sign }} →</a>
+        {% else %}
+        <span class="en-sign-pager-spacer"></span>
+        {% endif %}
+    </nav>
+</article>
+{% endblock %}
