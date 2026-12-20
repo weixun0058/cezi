@@ -53,3 +53,14 @@ def get_gua_info():
     if result is None:
         return failure("SIGN_NOT_FOUND", "未找到对应签文", 404)
     return success(result, **result)
+
+
+@divination_bp.get("/api/oracle-matrix/<int:sign_number>")
+def get_oracle_matrix_trace(sign_number: int):
+    if not 1 <= sign_number <= 384:
+        return failure("SIGN_NOT_FOUND", "未找到对应签文字表轨迹", 404)
+    matrix = current_app.extensions.get("oracle_matrix")
+    trace = matrix.get_lookup_trace(sign_number) if matrix is not None else None
+    if trace is None:
+        return failure("SIGN_NOT_FOUND", "未找到对应签文字表轨迹", 404)
+    return success(trace)

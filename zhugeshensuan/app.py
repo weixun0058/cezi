@@ -29,6 +29,7 @@ from .logging_config import configure_logging
 from .lunming import LunMing
 from .metrics import ENDPOINT_METRICS, DailyMetricsStore
 from .oracle_english import load_english_signs_safe
+from .oracle_matrix import load_oracle_matrix_safe
 
 LOGGER = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -124,6 +125,9 @@ def create_app(test_config=None):
     # 英文签文内存字典（D15：JSON 内存加载，不入数据库）
     # 用户用其他 Agent 更新 JSON 文件后，重启服务器即生效（无缝切换）
     app.extensions["english_signs"] = load_english_signs_safe(app.config["ENGLISH_SIGNS_PATH"])
+    app.extensions["oracle_matrix"] = load_oracle_matrix_safe(
+        app.config["ORIGINAL_ORACLE_SIGNS_PATH"]
+    )
     huangli_terms_en = load_huangli_terms_safe(app.config["HUANGLI_TERMS_EN_PATH"])
     huangli_scenarios_en = load_huangli_scenarios_safe(app.config["HUANGLI_SCENARIOS_EN_PATH"])
     app.extensions["huangli_terms_en"] = huangli_terms_en

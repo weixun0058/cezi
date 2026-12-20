@@ -314,6 +314,15 @@ document.addEventListener('DOMContentLoaded', async function() {
             document.getElementById('guaResult').classList.remove('hidden');
             document.getElementById('signResult').classList.add('hidden');
             
+            // 先播放 12,700 字古籍字表逐格查字动画（可跳过/重看，不可用时平滑跳过）
+            const matrixStage = document.getElementById('oracleMatrixStage');
+            if (matrixStage && window.OracleMatrix) {
+                const matrixLang = (document.documentElement.lang || '').toLowerCase() === 'zh-hans'
+                    ? 'zh-hans'
+                    : 'zh-hant';
+                await window.OracleMatrix.play(matrixStage, parseInt(signNumber, 10), { lang: matrixLang });
+            }
+
             // 显示签文区域并确保其可见
             const signSection = document.getElementById('signText').closest('.gua-section');
             signSection.classList.remove('hidden');
@@ -391,6 +400,13 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.querySelectorAll('.result-section .ancient-btn').forEach(btn => {
             btn.classList.add('hidden');
         });
+
+        // 重置古籍字表查字动画
+        const matrixStage = document.getElementById('oracleMatrixStage');
+        if (matrixStage) {
+            if (window.OracleMatrix) window.OracleMatrix.reset(matrixStage);
+            matrixStage.classList.add('hidden');
+        }
 
         // 清空所有内容
         document.getElementById('signText').textContent = '';

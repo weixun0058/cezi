@@ -67,8 +67,9 @@
             <button type="button" class="en-btn en-btn-stage" id="btn-reveal-sign-text">Reveal the Sign Text</button>
         </div>
 
-        <!-- 阶段 2：签文（打字机） -->
+        <!-- 阶段 2：签文（古籍字表动画 + 打字机） -->
         <div class="en-oracle-stage" id="stage-sign-text" hidden>
+            <div class="en-oracle-matrix" id="oracle-matrix-stage" hidden></div>
             <div class="en-sign-text" id="result-sign-text"></div>
             <button type="button" class="en-btn en-btn-stage" id="btn-reveal-interpretation" hidden>Reveal the Interpretation</button>
         </div>
@@ -153,5 +154,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/oracle_matrix.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ask_oracle_en.js') }}"></script>
 {% endblock %}

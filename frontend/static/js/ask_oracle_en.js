@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stageInterpretation: document.getElementById('stage-interpretation'),
         stageAreaSelect: document.getElementById('stage-area-select'),
         // 阶段内容元素
+        matrixStage: document.getElementById('oracle-matrix-stage'),
         resultSignNumber: document.getElementById('result-sign-number'),
         resultSignText: document.getElementById('result-sign-text'),
         resultInterpretation: document.getElementById('result-interpretation'),
@@ -246,6 +247,10 @@ document.addEventListener('DOMContentLoaded', () => {
      * 隐藏所有阶段容器。
      */
     function hideAllStages() {
+        if (els.matrixStage) {
+            if (window.OracleMatrix) window.OracleMatrix.reset(els.matrixStage);
+            els.matrixStage.hidden = true;
+        }
         [els.stageSignNumber, els.stageSignText,
          els.stageInterpretation, els.stageAreaSelect].forEach(s => {
             s.hidden = true;
@@ -287,6 +292,13 @@ document.addEventListener('DOMContentLoaded', () => {
     els.btnRevealSignText.addEventListener('click', async () => {
         els.stageSignNumber.hidden = true;
         els.stageSignText.hidden = false;
+        els.btnRevealInterpretation.hidden = true;
+        els.resultSignText.textContent = '';
+
+        // 播放 12,700 字古籍字表逐格查字动画（可跳过/重看）
+        if (els.matrixStage && window.OracleMatrix) {
+            await window.OracleMatrix.play(els.matrixStage, currentSignData.sign_number, { lang: 'en' });
+        }
 
         // 打字机渲染签文
         await typeWriter(els.resultSignText, currentSignData.sign_text);
