@@ -1,9 +1,20 @@
 from pathlib import Path
 
-from zhugeshensuan.oracle_matrix import OracleMatrixService, load_oracle_matrix_safe
+from zhugeshensuan.oracle_matrix import (
+    PUNCTUATION_MARKS,
+    OracleMatrixService,
+    load_oracle_matrix_safe,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 MATRIX_PATH = ROOT / "data" / "reference" / "original_oracle_signs.json"
+SIGNS_HANT_PATH = ROOT / "data" / "content" / "oracle_signs_reinterpreted_hant.json"
+EXPECTED_SIGN_24_BREAKS = [
+    {"after_char": 3, "mark": "，"},
+    {"after_char": 6, "mark": "，"},
+    {"after_char": 9, "mark": "，"},
+    {"after_char": 12, "mark": "。"},
+]
 
 
 def test_oracle_matrix_service_loads_exact_sign_24_and_384():
@@ -37,11 +48,40 @@ def test_oracle_matrix_service_loads_exact_sign_24_and_384():
     assert len(trace384["raw_text"]) == 33
 
 
+def test_oracle_matrix_punctuation_breaks_all_signs():
+    service = load_oracle_matrix_safe(MATRIX_PATH, SIGNS_HANT_PATH)
+    assert service.is_loaded
+
+    trace24 = service.get_lookup_trace(24)
+    assert trace24 is not None
+    assert trace24["punctuation_breaks"] == EXPECTED_SIGN_24_BREAKS
+
+    for sign_number in range(1, 385):
+        trace = service.get_lookup_trace(sign_number)
+        assert trace is not None, f"Missing trace for sign #{sign_number}"
+        breaks = trace["punctuation_breaks"]
+        raw_len = len(trace["raw_text"])
+        assert breaks, f"Empty punctuation_breaks for sign #{sign_number}"
+        prev = 0
+        for item in breaks:
+            after_char = item["after_char"]
+            mark = item["mark"]
+            assert (
+                prev < after_char <= raw_len
+            ), f"Invalid after_char {after_char} for sign #{sign_number} (len={raw_len})"
+            assert mark in PUNCTUATION_MARKS, f"Invalid mark {mark!r} for sign #{sign_number}"
+            prev = after_char
+
+
 def test_oracle_matrix_gracefully_handles_missing_file(tmp_path):
     service = load_oracle_matrix_safe(tmp_path / "missing.json")
     assert not service.is_loaded
     assert service.get_lookup_trace(24) is None
     assert OracleMatrixService(None).get_lookup_trace(1) is None
+
+    no_punct_service = load_oracle_matrix_safe(MATRIX_PATH, tmp_path / "missing_punct.json")
+    assert no_punct_service.is_loaded
+    assert no_punct_service.get_lookup_trace(24)["punctuation_breaks"] == []
 
 
 def test_oracle_matrix_api_returns_200_and_404(client):
@@ -50,6 +90,7 @@ def test_oracle_matrix_api_returns_200_and_404(client):
     payload = resp.get_json()
     assert payload["success"] is True
     assert payload["data"]["raw_text"] == "意孜孜心戚戚要平安防出入"
+    assert payload["data"]["punctuation_breaks"] == EXPECTED_SIGN_24_BREAKS
     assert "pages" in payload["data"]
     assert "steps" in payload["data"]
 

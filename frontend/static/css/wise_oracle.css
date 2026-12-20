@@ -2351,6 +2351,55 @@ a:hover { border-bottom-color: var(--wo-accent); }
     100% { transform: scale(1); box-shadow: none; background: #fffdf7; }
 }
 
+.om-char-tile.is-clause-end {
+    border-color: #a61b1b;
+    box-shadow: 0 1px 0 rgba(166, 27, 27, 0.25);
+}
+
+.om-punct-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.05rem;
+    height: 1.95rem;
+    margin: 0 0.28rem 0 -0.08rem;
+    color: #a61b1b;
+    font-family: 'KaiTi', 'STKaiti', 'Noto Serif SC', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0;
+    transform: scale(0.5);
+    transform-origin: center bottom;
+}
+
+.om-punct-mark.is-shown {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.om-punct-mark.is-stamped {
+    animation: omPunctStamp 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes omPunctStamp {
+    0% {
+        opacity: 0;
+        transform: scale(2.2) translateY(-10px);
+        text-shadow: 0 0 12px rgba(166, 27, 27, 0.55);
+    }
+    55% {
+        opacity: 1;
+        transform: scale(0.92) translateY(1px);
+        text-shadow: 0 0 8px rgba(166, 27, 27, 0.42);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        text-shadow: none;
+    }
+}
+
 .om-stop-seal {
     display: inline-flex;
     align-items: center;
@@ -2364,6 +2413,15 @@ a:hover { border-bottom-color: var(--wo-accent); }
     margin-left: 0.15rem;
 }
 
+.om-stop-seal.is-stamped {
+    animation: omSealStamp 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes omSealStamp {
+    0% { opacity: 0; transform: scale(1.5); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
 @media (max-width: 480px) {
     .om-card {
         padding: 0.7rem 0.65rem 0.8rem;
@@ -2375,5 +2433,10 @@ a:hover { border-bottom-color: var(--wo-accent); }
         width: 1.65rem;
         height: 1.65rem;
         font-size: 0.98rem;
+    }
+    .om-punct-mark {
+        height: 1.65rem;
+        font-size: 1.08rem;
+        margin-right: 0.2rem;
     }
 }

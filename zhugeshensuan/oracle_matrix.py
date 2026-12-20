@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 import logging
 from pathlib import Path
@@ -12,6 +13,61 @@ TOTAL_CELLS = 12700
 PAGE_SIZE = 100
 TOTAL_PAGES = TOTAL_CELLS // PAGE_SIZE
 STEP_SIZE = 384
+PUNCTUATION_MARKS = frozenset("，。、？！；：,.?!;:")
+
+
+def _build_punctuation_breaks(raw_text: str, punctuated_text: str) -> list[dict]:
+    """Map punctuation marks from a punctuated sign text onto 1-based raw_text indices."""
+    if not raw_text or not punctuated_text:
+        return []
+
+    clean_chars: list[str] = []
+    raw_breaks: dict[int, str] = {}
+    for ch in punctuated_text:
+        if ch.isspace():
+            continue
+        if ch in PUNCTUATION_MARKS:
+            if clean_chars:
+                raw_breaks[len(clean_chars)] = ch
+            continue
+        clean_chars.append(ch)
+
+    if not raw_breaks:
+        return []
+
+    raw_len = len(raw_text)
+    if len(clean_chars) == raw_len:
+        return [
+            {"after_char": idx, "mark": raw_breaks[idx]}
+            for idx in sorted(raw_breaks)
+            if 1 <= idx <= raw_len
+        ]
+
+    matcher = difflib.SequenceMatcher(None, "".join(clean_chars), raw_text)
+    index_map: dict[int, int] = {}
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for offset in range(i2 - i1):
+                index_map[i1 + offset + 1] = j1 + offset + 1
+        elif tag in ("replace", "delete"):
+            span_a = i2 - i1
+            for offset in range(span_a):
+                if j2 > j1:
+                    frac = (offset + 1) / span_a
+                    mapped = j1 + round(frac * (j2 - j1))
+                else:
+                    mapped = j1
+                index_map[i1 + offset + 1] = max(1, min(raw_len, mapped))
+
+    projected: dict[int, str] = {}
+    for clean_idx in sorted(raw_breaks):
+        target_idx = index_map.get(clean_idx)
+        if target_idx is None:
+            continue
+        target_idx = max(1, min(raw_len, target_idx))
+        projected[target_idx] = raw_breaks[clean_idx]
+
+    return [{"after_char": idx, "mark": projected[idx]} for idx in sorted(projected)]
 
 
 def _cell_coords(global_index: int) -> tuple[int, str, int, int, int]:
@@ -29,9 +85,14 @@ def _cell_coords(global_index: int) -> tuple[int, str, int, int, int]:
 class OracleMatrixService:
     """In-memory lookup index for the 12,700-cell manuscript matrix and 384 signs."""
 
-    def __init__(self, payload: dict | None = None):
+    def __init__(
+        self,
+        payload: dict | None = None,
+        punctuated_texts: dict[int, str] | None = None,
+    ):
         self._pages: dict[int, list[str]] = {}
         self._signs: dict[int, dict] = {}
+        punct_map = punctuated_texts or {}
         if not isinstance(payload, dict):
             return
 
@@ -76,13 +137,17 @@ class OracleMatrixService:
                     }
                 )
 
+            raw_text = str(sign.get("raw_text") or "")
             self._signs[sign_number] = {
                 "sign_number": sign_number,
                 "start_index": sign.get("start_index"),
                 "first_character_index": sign.get("first_character_index"),
                 "termination_index": sign.get("termination_index"),
                 "termination_reason": sign.get("termination_reason") or "",
-                "raw_text": str(sign.get("raw_text") or ""),
+                "raw_text": raw_text,
+                "punctuation_breaks": _build_punctuation_breaks(
+                    raw_text, punct_map.get(sign_number, "")
+                ),
                 "step_size": STEP_SIZE,
                 "total_cells": TOTAL_CELLS,
                 "total_pages": TOTAL_PAGES,
@@ -114,7 +179,40 @@ class OracleMatrixService:
         }
 
 
-def load_oracle_matrix_safe(json_path: Path) -> OracleMatrixService:
+def _load_punctuated_texts(punctuated_path: Path | None) -> dict[int, str]:
+    """Load sign_number -> punctuated sign_text mapping, degrading gracefully on errors."""
+    if punctuated_path is None:
+        return {}
+    try:
+        items = json.loads(Path(punctuated_path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        LOGGER.warning("Punctuated oracle signs file not found: %s", punctuated_path)
+        return {}
+    except (json.JSONDecodeError, OSError, ValueError) as exc:
+        LOGGER.warning("Failed to load punctuated oracle signs from %s: %s", punctuated_path, exc)
+        return {}
+    if not isinstance(items, list):
+        LOGGER.warning("Punctuated oracle signs file is not a list: %s", punctuated_path)
+        return {}
+    result: dict[int, str] = {}
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        sign_number = item.get("sign_number")
+        sign_text = item.get("sign_text")
+        if (
+            not isinstance(sign_number, bool)
+            and isinstance(sign_number, int)
+            and 1 <= sign_number <= STEP_SIZE
+            and isinstance(sign_text, str)
+        ):
+            result[sign_number] = sign_text
+    return result
+
+
+def load_oracle_matrix_safe(
+    json_path: Path, punctuated_path: Path | None = None
+) -> OracleMatrixService:
     """Load original_oracle_signs.json safely, degrading gracefully if missing."""
     try:
         raw = json.loads(Path(json_path).read_text(encoding="utf-8"))
@@ -124,6 +222,12 @@ def load_oracle_matrix_safe(json_path: Path) -> OracleMatrixService:
     except (json.JSONDecodeError, OSError, ValueError) as exc:
         LOGGER.warning("Failed to load original oracle matrix from %s: %s", json_path, exc)
         return OracleMatrixService(None)
-    service = OracleMatrixService(raw)
-    LOGGER.info("Loaded oracle matrix with %d signs from %s", len(service._signs), json_path)
+    punctuated_texts = _load_punctuated_texts(punctuated_path)
+    service = OracleMatrixService(raw, punctuated_texts=punctuated_texts)
+    LOGGER.info(
+        "Loaded oracle matrix with %d signs (%d punctuated texts) from %s",
+        len(service._signs),
+        len(punctuated_texts),
+        json_path,
+    )
     return service

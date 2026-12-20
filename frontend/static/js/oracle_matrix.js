@@ -37,7 +37,12 @@
             dictEnd: '已至 12,700 字表尽头，取字止',
             done: function (count) { return '共得 ' + count + ' 字 · 依模 384 步长查讫'; },
             ribbonLabel: '查得原签',
-            stopSeal: '止'
+            stopSeal: '止',
+            punctStart: '原字齐备 · 朱笔句读断句',
+            punctFormula: '朱笔句读 · 断句点校',
+            punctStep: function (mark, n, total) {
+                return '朱笔点校断句「' + mark + '」（' + n + '/' + total + '）';
+            }
         },
         'zh-hant': {
             title: '古籍字表 · 逐格查尋',
@@ -67,7 +72,12 @@
             dictEnd: '已至 12,700 字表盡頭，取字止',
             done: function (count) { return '共得 ' + count + ' 字 · 依模 384 步長查訖'; },
             ribbonLabel: '查得原籤',
-            stopSeal: '止'
+            stopSeal: '止',
+            punctStart: '原字齊備 · 朱筆句讀斷句',
+            punctFormula: '朱筆句讀 · 斷句點校',
+            punctStep: function (mark, n, total) {
+                return '朱筆點校斷句「' + mark + '」（' + n + '/' + total + '）';
+            }
         },
         en: {
             title: '12,700-Character Matrix · Cell-by-Cell Lookup',
@@ -97,7 +107,12 @@
             dictEnd: 'End of 12,700-cell matrix — lookup complete',
             done: function (count) { return count + ' characters found via +384 stride'; },
             ribbonLabel: 'Classical verse',
-            stopSeal: '止'
+            stopSeal: '止',
+            punctStart: 'All characters gathered · marking classical clause breaks',
+            punctFormula: 'Classical Punctuation · 句讀',
+            punctStep: function (mark, n, total) {
+                return 'Marking punctuation "' + mark + '" (' + n + '/' + total + ')';
+            }
         }
     };
 
@@ -219,11 +234,70 @@
             noteEl: noteEl,
             gridFrame: gridFrame,
             cells: cells,
+            ribbon: ribbon,
             ribbonChars: ribbonChars,
             speedBtn: speedBtn,
             skipBtn: skipBtn,
             replayBtn: replayBtn
         };
+    }
+
+    function centerMatrixCard(root) {
+        if (!root || typeof root.scrollIntoView !== 'function') return;
+        var rect = root.getBoundingClientRect();
+        var blockMode = rect.height > window.innerHeight - 24 ? 'start' : 'center';
+        root.scrollIntoView({ behavior: 'smooth', block: blockMode });
+    }
+
+    function buildPunctMap(trace) {
+        var map = {};
+        var list = trace && Array.isArray(trace.punctuation_breaks) ? trace.punctuation_breaks : [];
+        list.forEach(function (item) {
+            if (!item || typeof item.after_char !== 'number' || typeof item.mark !== 'string') return;
+            var idx = Math.floor(item.after_char);
+            if (idx >= 1 && item.mark) map[idx] = item.mark;
+        });
+        return map;
+    }
+
+    async function animatePunctuation(session, ui, trace, charTiles, copy) {
+        var punctMap = buildPunctMap(trace);
+        var breaks = Object.keys(punctMap)
+            .map(function (k) { return { after_char: parseInt(k, 10), mark: punctMap[k] }; })
+            .filter(function (b) { return b.after_char >= 1 && b.after_char <= charTiles.length; })
+            .sort(function (a, b) { return a.after_char - b.after_char; });
+        if (!breaks.length) return true;
+
+        var ribbonRect = ui.ribbon.getBoundingClientRect();
+        if (ribbonRect.bottom > window.innerHeight - 16 || ribbonRect.top < 12) {
+            ui.ribbon.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (!(await sleep(session, 180))) return false;
+        }
+
+        ui.formulaEl.textContent = copy.punctFormula;
+        ui.noteEl.textContent = copy.punctStart;
+        if (!(await sleep(session, 320))) return false;
+
+        for (var i = 0; i < breaks.length; i += 1) {
+            if (session.cancelled || session.finished) return false;
+            var brk = breaks[i];
+            var tile = charTiles[brk.after_char - 1];
+            if (!tile) continue;
+
+            var punctEl = createEl('span', 'om-punct-mark', brk.mark);
+            punctEl.setAttribute('aria-hidden', 'false');
+            tile.insertAdjacentElement('afterend', punctEl);
+            ui.noteEl.textContent = copy.punctStep(brk.mark, i + 1, breaks.length);
+
+            void punctEl.offsetWidth;
+            punctEl.classList.add('is-shown', 'is-stamped');
+            tile.classList.add('is-clause-end');
+
+            var waitMs = i === breaks.length - 1 ? 420 : 300;
+            if (!(await sleep(session, waitMs))) return false;
+        }
+
+        return !(session.cancelled || session.finished);
     }
 
     function pageCharAt(trace, pageNum, index) {
@@ -385,6 +459,16 @@
         };
         activeSessions.set(container, session);
 
+        if (typeof window.requestAnimationFrame === 'function') {
+            window.requestAnimationFrame(function () {
+                if (!session.cancelled && !session.finished) {
+                    centerMatrixCard(ui.root);
+                }
+            });
+        } else {
+            centerMatrixCard(ui.root);
+        }
+
         var steps = trace.steps || [];
         var reduced = window.matchMedia &&
             window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -398,6 +482,7 @@
             clearScanTrail(ui);
 
             ui.ribbonChars.replaceChildren();
+            var punctMap = buildPunctMap(trace);
             var hitSlots = {};
             var lastPage = steps.length ? steps[steps.length - 1].page_number : 1;
             var lastSlot = -1;
@@ -409,6 +494,11 @@
                     hitSlots[step.page_number + ':' + slot] = true;
                     collected += 1;
                     ui.ribbonChars.appendChild(createEl('span', 'om-char-tile is-shown', step.value));
+                    if (punctMap[collected]) {
+                        ui.ribbonChars.appendChild(
+                            createEl('span', 'om-punct-mark is-shown', punctMap[collected])
+                        );
+                    }
                 } else if (step.role === 'terminator') {
                     lastPage = step.page_number;
                     lastSlot = slot;
@@ -467,8 +557,11 @@
                 var currentSlot = -1;
                 var prevGlobal = null;
                 var charOrd = 0;
+                var charTiles = [];
+                var hasTerminator = false;
 
                 paintPage(ui, trace, 1, hitSlots, -1, copy, false);
+                if (!(await sleep(session, 320))) return;
 
                 for (var idx = 0; idx < steps.length; idx += 1) {
                     if (session.cancelled || session.finished) return;
@@ -553,6 +646,7 @@
 
                         var destTile = createEl('span', 'om-char-tile is-target-pending', step.value);
                         ui.ribbonChars.appendChild(destTile);
+                        charTiles.push(destTile);
                         var caption = copy.hitCaption(targetPage, step.global_index, charOrd);
                         if (!(await animateHeroCharacter(session, ui, step.value, caption, destTile, false))) {
                             return;
@@ -562,14 +656,18 @@
                         paintPage(ui, trace, targetPage, hitSlots, targetSlot, copy, false);
                         ui.cells[targetSlot].classList.add('is-terminator');
                         ui.noteEl.textContent = copy.termStop;
+                        hasTerminator = true;
                         if (!(await animateHeroCharacter(session, ui, copy.stopSeal, copy.termSub, null, true))) {
                             return;
                         }
-                        ui.ribbonChars.appendChild(createEl('span', 'om-stop-seal', copy.stopSeal));
                     }
                 }
 
-                await sleep(session, 260);
+                if (!(await animatePunctuation(session, ui, trace, charTiles, copy))) return;
+                if (hasTerminator || trace.termination_reason !== 'dictionary_end') {
+                    ui.ribbonChars.appendChild(createEl('span', 'om-stop-seal is-stamped', copy.stopSeal));
+                    if (!(await sleep(session, 320))) return;
+                }
                 finish(resolve);
             }());
         });

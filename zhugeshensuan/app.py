@@ -126,7 +126,8 @@ def create_app(test_config=None):
     # 用户用其他 Agent 更新 JSON 文件后，重启服务器即生效（无缝切换）
     app.extensions["english_signs"] = load_english_signs_safe(app.config["ENGLISH_SIGNS_PATH"])
     app.extensions["oracle_matrix"] = load_oracle_matrix_safe(
-        app.config["ORIGINAL_ORACLE_SIGNS_PATH"]
+        app.config["ORIGINAL_ORACLE_SIGNS_PATH"],
+        app.config["SIGNS_HANT_PATH"],
     )
     huangli_terms_en = load_huangli_terms_safe(app.config["HUANGLI_TERMS_EN_PATH"])
     huangli_scenarios_en = load_huangli_scenarios_safe(app.config["HUANGLI_SCENARIOS_EN_PATH"])
