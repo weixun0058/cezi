@@ -1,7 +1,7 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 1.1
+- **当前版本：** 1.2
 - **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.1-auspicious-2027`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
@@ -68,9 +68,9 @@
 | --- | --- | --- | --- | --- | --- |
 | CONT-001 | *Chinese Yes or No Oracle: How Zhuge Shensuan Works* | 承接 `chinese yes no oracle`（当前曝光第 1，#75.7）→ 链向 `/ask-oracle` 与 `/oracle-signs/88` | P0 | 已完成 | 站长已上传发布；公网 `/articles/chinese-yes-no-oracle-zhuge-shensuan` 实测 HTTP 200 并纳入站点地图 |
 | CONT-002 | *Best Days for a Wedding in 2027 (Chinese Almanac Guide)* | 抢 2027 婚嫁吉日窗口 → 链向 `/auspicious-dates-2027/wedding` 与 `/daily-almanac` | P0 | 待站长发布 | 稿件已生成并通过解析及引擎核验（130 天 / 41 个周末日全数核对无误）：`outputs/best-days-for-a-wedding-in-2027-chinese-almanac.md`，直接从 `/165131` 上传即可 |
-| CONT-003 | *Best Days to Move House in 2027 (Chinese Almanac Guide)* | 抢 2027 搬家吉日窗口 → 链向 `/daily-almanac` 与 `PROG-003` | P1 | 待开始 | 日期由项目黄历数据核验无误、已上传公网 HTTP 200 |
-| CONT-004 | *Best Days to Start a Business or Sign a Contract in 2027* | 抢 2027 开业/签约窗口 → 链向 `/daily-almanac` 与 `PROG-003` | P1 | 待开始 | 日期由项目黄历数据核验无误、已上传公网 HTTP 200 |
-| CONT-005 | *What Is BaZi (Four Pillars)? A Calm Beginner's Guide* | 拉动目前 0 使用的 `/birth-chart-reading` | P1 | 待开始 | 原稿留存、非确定性预测口径、已上传公网 HTTP 200 |
+| CONT-003 | *Best Days to Move House in 2027 (Chinese Almanac Guide)* | 抢 2027 搬家吉日窗口 → 链向 `/auspicious-dates-2027/moving-home` 与 `/daily-almanac` | P1 | 待站长发布 | 稿件已生成并通过解析及引擎核验（117 天 / 33 个周末日全数核对无误）：`outputs/best-days-to-move-house-in-2027-chinese-almanac.md`，直接从 `/165131` 上传即可 |
+| CONT-004 | *Best Days to Start a Business or Sign a Contract in 2027* | 抢 2027 开业/签约窗口 → 链向 `/auspicious-dates-2027/business-opening`、`/auspicious-dates-2027/signing-contracts` 与 `/daily-almanac` | P1 | 待站长发布 | 稿件已生成并通过解析及引擎核验（开业 91 天 / 签约 92 天 / 双宜 68 天全数核对无误，含非法律/投资建议声明）：`outputs/best-days-start-business-sign-contract-2027.md`，直接从 `/165131` 上传即可 |
+| CONT-005 | *What Is BaZi (Four Pillars)? A Calm Beginner's Guide* | 拉动目前 0 使用的 `/birth-chart-reading` | P1 | 待站长发布 | 稿件已生成并通过解析校验（非确定性预测口径、写明不存储出生信息与未知时辰选项）：`outputs/what-is-bazi-four-pillars-beginners-guide.md`，直接从 `/165131` 上传即可 |
 
 ### 招式四：产品留存小闭环与阶段复盘
 
@@ -116,3 +116,4 @@
 | 2026-12-20 | PROG-001/002 | 384 支签文双语公开图鉴页开发测试并部署 `4.2.0-oracle-signs` 上线 `lisa` | 205 项定向测试全过；公网 `/sitemap.xml` 实测 **783 个唯一 URL**，`/oracle-signs`、`/oracle-signs/1,88,384`、`/zh-hant/signs`、`/zh-hant/signs/88` 均 200，`/oracle-signs/999` 404 | 下一步可在 GSC 复核新 sitemap（`PROG-004`），并由站长上传 `CONT-001`、按手册破 0 外链 |
 | 2026-12-20 | CONT-001 | 站长上传发布 *Chinese Yes or No Oracle: How Zhuge Shensuan Works* | 公网 `/articles/chinese-yes-no-oracle-zhuge-shensuan` 实测 HTTP 200，站点地图增至 784 个 URL | 观察 `chinese yes no oracle` 收录与排名 |
 | 2026-12-20 | PROG-003、CONT-002 | 上线 2027 五大吉日专题页与总览页（`4.2.1-auspicious-2027`），修复农历“正/冬/腊/初十/二十”漏译，支持黄历链接直达具体日期与场景；并起草验证 `CONT-002` 2027 婚嫁吉日文章 | 提交 `736ded8`；226 项定向测试通过（告警复跑清零）；公网 `/sitemap.xml` 实测 **790 个唯一 URL**，总览页与 5 个专题页全 200、异常路径 404；`outputs/best-days-for-a-wedding-in-2027-chinese-almanac.md` 41 个周末日与引擎 100% 核对一致 | 站长审校上传 `CONT-002`（完成后 sitemap 将增至 791）；可在 GSC 复核一次 sitemap（`PROG-004`） |
+| 2026-12-20 | CONT-003/004/005 | 批量起草并校验剩余 3 篇高意图英文文章（2027 搬家、2027 开业与签约、八字入门） | 3 篇均通过 `parse_article_text` 与合规口径检查；`CONT-003`（33 个周末日+12 个月表）和 `CONT-004`（68 个双宜日+12 个月表，含非法律/投资声明）均与引擎 100% 核对一致 | 站长连同 `CONT-002` 一并从 `/165131` 上传（全部上传后 sitemap 将增至 **794** 个 URL） |
