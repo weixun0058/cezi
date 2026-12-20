@@ -1,7 +1,7 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 1.4
+- **当前版本：** 1.5
 - **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.1-auspicious-2027`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
@@ -71,6 +71,8 @@
 | CONT-003 | *Best Days to Move House in 2027 (Chinese Almanac Guide)* | 抢 2027 搬家吉日窗口 → 链向 `/auspicious-dates-2027/moving-home` 与 `/daily-almanac` | P1 | 已完成 | 站长已上传发布；公网 `/articles/best-days-to-move-house-in-2027-chinese-almanac` 实测 HTTP 200（单 H1、表格与分享图正常）并纳入站点地图 |
 | CONT-004 | *Best Days to Start a Business or Sign a Contract in 2027* | 抢 2027 开业/签约窗口 → 链向 `/auspicious-dates-2027/business-opening`、`/auspicious-dates-2027/signing-contracts` 与 `/daily-almanac` | P1 | 已完成 | 站长已上传发布；公网 `/articles/best-days-start-business-sign-contract-2027` 实测 HTTP 200（单 H1、表格与分享图正常，含非法律/投资建议声明）并纳入站点地图 |
 | CONT-005 | *What Is BaZi (Four Pillars)? A Calm Beginner's Guide* | 拉动目前 0 使用的 `/birth-chart-reading` | P1 | 已完成 | 站长已上传发布；公网 `/articles/what-is-bazi-four-pillars-beginners-guide` 实测 HTTP 200（单 H1、表格与分享图正常）并纳入站点地图 |
+| CONT-006 | *The 12,700-Character Matrix Behind Zhuge Shensuan (Origin & Stride-384 Research)* | 基于 `docs/research/zhuge-origin-research.md` 改写官网旗舰考据长文，并拆出 `r/iching` 与极客社区讨论帖（待 Reddit 养号达标后发）→ 链向 `/ask-oracle` 与 `/oracle-signs/24` | P1 | 待开始 | 原创长文已上传公网 HTTP 200，且完成社区合规版草稿供站长发布 |
+| CONT-007 | *Confusing Chinese Almanac Terms Explained (解除, 破土 vs 动土, 沐浴 & More)* | 以“解除 = 解除灾厄”等常见误译词为核心，结合项目词表梳理黄历宜忌术语真义，同步拆出 `r/ChineseLanguage` 讨论帖 → 链向 `/daily-almanac` 与 `/auspicious-dates-2027` | P1 | 待开始 | 原创长文已上传公网 HTTP 200，口径符合文化科普边界，并备好社区讨论稿 |
 
 ### 招式四：产品留存小闭环与阶段复盘
 
@@ -119,3 +121,4 @@
 | 2026-12-20 | CONT-003/004/005 | 批量起草并校验剩余 3 篇高意图英文文章（2027 搬家、2027 开业与签约、八字入门） | 3 篇均通过 `parse_article_text` 与合规口径检查；`CONT-003`（33 个周末日+12 个月表）和 `CONT-004`（68 个双宜日+12 个月表，含非法律/投资声明）均与引擎 100% 核对一致 | 站长连同 `CONT-002` 一并从 `/165131` 上传（全部上传后 sitemap 将增至 **794** 个 URL） |
 | 2026-12-20 | CONT-002~005 | 站长全部上传发布，完成公网验收（5 篇高意图文章全部结项） | 公网 `/articles` 及 4 篇新文均 HTTP 200（单 H1、表格、`og:image` 正常）；`/sitemap.xml` 实测扩至 **794 个唯一 URL** | 在 GSC 重新提交 `https://getwiseoracle.com/sitemap.xml`（`PROG-004`），并按手册推进破 0 外链（`DIST-001/002`） |
 | 2026-12-20 | PROG-004、DIST-001 | 站长刷新 GSC 站点地图并发现 **794** 个页面；完成 Reddit 老号主页简介与官网外链；核验 GitHub 仓库官网链接与英文简介已生效（仅 Topics 为空） | GitHub API 实测 `homepage=https://getwiseoracle.com`、`description` 已更新、`topics=[]`；GSC 发现页数以站长确认为准 | 站长顺手补齐 GitHub Topics；Reddit 连续 3–5 天无链接评论养号至 15–30 分后发 `DIST-002` |
+| 2026-12-20 | CONT-006/007 | 将站长提出的“诸葛神算 12,700 字表起源考据”与“黄历易误译术语考释（含‘解除’）”录入专项台账作为待办（今天先不动笔） | 本文档招式三新增 2 条 | 待站长确认动笔时机与黄历术语清单，并与 Reddit 养号节奏衔接 |
