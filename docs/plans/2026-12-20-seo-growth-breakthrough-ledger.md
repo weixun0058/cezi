@@ -1,8 +1,8 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 1.0
-- **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.1.9-analytics`）
+- **当前版本：** 1.1
+- **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.1-auspicious-2027`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
 ---
@@ -57,7 +57,7 @@
 | --- | --- | --- | --- | --- | --- |
 | PROG-001 | 定稿 384 支签文公开图鉴页方案：确定 URL（英文 `/oracle-signs` + `/oracle-signs/<1..384>`；繁体 `/zh-hant/signs` + `/zh-hant/signs/<1..384>`）、互链结构、每页底部导流求签按钮、sitemap 收录策略，且不破坏现有测试契约 | AI | P0 | 已完成 | 已复用权威 JSON 数据源、双向 `hreflang`、唯一 title/description 与保守 `WebPage` JSON-LD |
 | PROG-002 | 开发、测试并部署 384 支签文公开图鉴页（英文 + 繁体）到 `lisa` | AI | P0 | 已完成 | `4.2.0-oracle-signs`（提交 `c923629`）已上线；线上站点地图实测扩至 **783 个唯一 URL**，中英文抽检页与 404 均通过 |
-| PROG-003 | 开发并上线 2027 年高频吉日专题页（婚嫁 / 搬家 / 开业 / 签约 / 出行）：由现有黄历引擎自动生成全年候选日期 + 简明文化阅读说明 | AI 开发部署 → 站长验收 | P1 | 待开始 | 5 个专题页在线可访问，内容由程序准确计算且含免责声明与工具内链，纳入 sitemap |
+| PROG-003 | 开发并上线 2027 年高频吉日专题页（婚嫁 / 搬家 / 开业 / 签约 / 出行）：由现有黄历引擎自动生成全年候选日期 + 简明文化阅读说明 | AI 开发部署 → 站长验收 | P1 | 已完成 | `4.2.1-auspicious-2027`（提交 `736ded8`）已上线；总览页与 5 个专题页公网 HTTP 200（签约页含非法律建议提示，异常路径 404），同步修复 2027 年 118 天农历日期漏译问题，线上站点地图实测扩至 **790 个唯一 URL** |
 | PROG-004 | 新页面上线后在 Google Search Console 重新核验 `sitemap.xml`，追踪发现网页数与首批收录进度 | 站长（AI 可辅助只读检查） | P1 | 待开始 | Search Console 显示新 sitemap 读取成功且发现页数同步增长 |
 
 ### 招式三：精准抢写 5 篇高意图英文文章（瞄准真实搜词与 2027 窗口期）
@@ -66,8 +66,8 @@
 
 | ID | 文章题目（目标意图） | 目标关联词 / 内链 | 优先级 | 状态 | 验收标准 |
 | --- | --- | --- | --- | --- | --- |
-| CONT-001 | *Chinese Yes or No Oracle: How Zhuge Shensuan Works* | 承接 `chinese yes no oracle`（当前曝光第 1，#75.7）→ 链向 `/ask-oracle` 与 `/oracle-signs/88` | P0 | 待站长发布 | 稿件已生成并通过解析校验：`outputs/chinese-yes-no-oracle-zhuge-shensuan.md`，直接从 `/165131` 上传即可 |
-| CONT-002 | *Best Days for a Wedding in 2027 (Chinese Almanac Guide)* | 抢 2027 婚嫁吉日窗口 → 链向 `/daily-almanac` 与 `PROG-003` | P0 | 待开始 | 日期由项目黄历数据核验无误、已上传公网 HTTP 200 |
+| CONT-001 | *Chinese Yes or No Oracle: How Zhuge Shensuan Works* | 承接 `chinese yes no oracle`（当前曝光第 1，#75.7）→ 链向 `/ask-oracle` 与 `/oracle-signs/88` | P0 | 已完成 | 站长已上传发布；公网 `/articles/chinese-yes-no-oracle-zhuge-shensuan` 实测 HTTP 200 并纳入站点地图 |
+| CONT-002 | *Best Days for a Wedding in 2027 (Chinese Almanac Guide)* | 抢 2027 婚嫁吉日窗口 → 链向 `/auspicious-dates-2027/wedding` 与 `/daily-almanac` | P0 | 待站长发布 | 稿件已生成并通过解析及引擎核验（130 天 / 41 个周末日全数核对无误）：`outputs/best-days-for-a-wedding-in-2027-chinese-almanac.md`，直接从 `/165131` 上传即可 |
 | CONT-003 | *Best Days to Move House in 2027 (Chinese Almanac Guide)* | 抢 2027 搬家吉日窗口 → 链向 `/daily-almanac` 与 `PROG-003` | P1 | 待开始 | 日期由项目黄历数据核验无误、已上传公网 HTTP 200 |
 | CONT-004 | *Best Days to Start a Business or Sign a Contract in 2027* | 抢 2027 开业/签约窗口 → 链向 `/daily-almanac` 与 `PROG-003` | P1 | 待开始 | 日期由项目黄历数据核验无误、已上传公网 HTTP 200 |
 | CONT-005 | *What Is BaZi (Four Pillars)? A Calm Beginner's Guide* | 拉动目前 0 使用的 `/birth-chart-reading` | P1 | 待开始 | 原稿留存、非确定性预测口径、已上传公网 HTTP 200 |
@@ -114,3 +114,5 @@
 | 2026-12-20 | 台账建立 | 新建本《流量破局四招专项台账》v1.0，固化基线、17 项任务、分周节奏与 4 周观察信号 | 本文档 | 建议从 `DIST-002` 分享帖拟稿 + `PROG-001` 384 签图鉴方案并行启动 |
 | 2026-12-20 | DIST-001/002、CONT-001 | 产出《零基础破 0 外链实操手册》（含 GitHub、Reddit 养号+2 套英文帖、Medium 一键导入、Pinterest、目录）与首篇高意图文章 `outputs/chinese-yes-no-oracle-zhuge-shensuan.md` | 手册已入库，文章待站长从 `/165131` 上传 | 站长审校后发布 |
 | 2026-12-20 | PROG-001/002 | 384 支签文双语公开图鉴页开发测试并部署 `4.2.0-oracle-signs` 上线 `lisa` | 205 项定向测试全过；公网 `/sitemap.xml` 实测 **783 个唯一 URL**，`/oracle-signs`、`/oracle-signs/1,88,384`、`/zh-hant/signs`、`/zh-hant/signs/88` 均 200，`/oracle-signs/999` 404 | 下一步可在 GSC 复核新 sitemap（`PROG-004`），并由站长上传 `CONT-001`、按手册破 0 外链 |
+| 2026-12-20 | CONT-001 | 站长上传发布 *Chinese Yes or No Oracle: How Zhuge Shensuan Works* | 公网 `/articles/chinese-yes-no-oracle-zhuge-shensuan` 实测 HTTP 200，站点地图增至 784 个 URL | 观察 `chinese yes no oracle` 收录与排名 |
+| 2026-12-20 | PROG-003、CONT-002 | 上线 2027 五大吉日专题页与总览页（`4.2.1-auspicious-2027`），修复农历“正/冬/腊/初十/二十”漏译，支持黄历链接直达具体日期与场景；并起草验证 `CONT-002` 2027 婚嫁吉日文章 | 提交 `736ded8`；226 项定向测试通过（告警复跑清零）；公网 `/sitemap.xml` 实测 **790 个唯一 URL**，总览页与 5 个专题页全 200、异常路径 404；`outputs/best-days-for-a-wedding-in-2027-chinese-almanac.md` 41 个周末日与引擎 100% 核对一致 | 站长审校上传 `CONT-002`（完成后 sitemap 将增至 791）；可在 GSC 复核一次 sitemap（`PROG-004`） |
