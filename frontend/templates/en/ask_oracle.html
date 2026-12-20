@@ -119,6 +119,35 @@
             All three numbers cannot be zero.
         </p>
     </details>
+
+    <section class="en-oracle-guide">
+        <h2>About the Zhuge Oracle (Zhuge Shensuan)</h2>
+        <p>
+            Attributed in Chinese tradition to Zhuge Liang, the Zhuge Oracle pairs three
+            spontaneous words or numbers with one of 384 classical poetic signs. Each sign
+            offers a verse and six cultural reflection lenses covering career, wealth,
+            love and relationships, health, study and learning, and general outlook.
+        </p>
+
+        <h2>Using the Oracle for Yes-or-No Dilemmas</h2>
+        <p>
+            Many visitors arrive looking for a Chinese yes-or-no oracle when facing a
+            crossroads. Instead of a mechanical yes-or-no prediction, a Zhuge sign acts
+            as a mirror for examining a crossroads decision from a fresh angle—highlighting
+            timing, patience, tradeoffs, and perspective while leaving every choice in
+            your hands.
+        </p>
+
+        <h2>Continue Reading</h2>
+        <ul>
+            {% for article in related_articles or [] %}
+            <li><a href="/articles/{{ article.slug }}">{{ article.title }}</a></li>
+            {% endfor %}
+            <li><a href="/articles">Browse all articles</a></li>
+            <li><a href="/daily-almanac">Check the Daily Chinese Almanac</a></li>
+            <li><a href="/birth-chart-reading">Explore BaZi Birth Chart Reading</a></li>
+        </ul>
+    </section>
 </section>
 {% endblock %}
 

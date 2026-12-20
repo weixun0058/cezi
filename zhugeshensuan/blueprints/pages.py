@@ -20,6 +20,7 @@ from ..i18n_utils import (
     PAGE_TEMPLATES,
     PAGE_URL_NAMES,
     html_lang_for,
+    localize_chinese_html,
 )
 from ..seo import build_page_seo
 
@@ -38,11 +39,14 @@ def lang_index(lang: str):
         abort(404)
     g.lang = lang
     g.page = "index"
-    return render_template(
-        "index.html",
-        current_lang=lang,
-        html_lang=html_lang_for(lang),
-        seo=build_page_seo(current_app.config["SITE_BASE_URL"], f"{lang}.home"),
+    return localize_chinese_html(
+        render_template(
+            "index.html",
+            current_lang=lang,
+            html_lang=html_lang_for(lang),
+            seo=build_page_seo(current_app.config["SITE_BASE_URL"], f"{lang}.home"),
+        ),
+        lang,
     )
 
 
@@ -76,9 +80,12 @@ def lang_page(lang: str):
     g.lang = lang
     g.page = page
     template = PAGE_TEMPLATES[page]
-    return render_template(
-        template,
-        current_lang=lang,
-        html_lang=html_lang_for(lang),
-        seo=build_page_seo(current_app.config["SITE_BASE_URL"], f"{lang}.{page}"),
+    return localize_chinese_html(
+        render_template(
+            template,
+            current_lang=lang,
+            html_lang=html_lang_for(lang),
+            seo=build_page_seo(current_app.config["SITE_BASE_URL"], f"{lang}.{page}"),
+        ),
+        lang,
     )

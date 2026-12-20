@@ -475,10 +475,26 @@ document.addEventListener('DOMContentLoaded', () => {
         loadWeekAlmanac();
     });
 
-    dateInput.value = new Date().toISOString().slice(0, 10);
+    const localToday = (() => {
+        const now = new Date();
+        const year = String(now.getFullYear());
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    })();
+    const initialDate = app.dataset.initialDate || '';
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         loadAlmanac();
     });
-    loadAlmanac();
+    if (initialDate && !results.hidden) {
+        dateInput.value = initialDate;
+        if (localToday !== initialDate) {
+            dateInput.value = localToday;
+            loadAlmanac();
+        }
+    } else {
+        dateInput.value = localToday;
+        loadAlmanac();
+    }
 });

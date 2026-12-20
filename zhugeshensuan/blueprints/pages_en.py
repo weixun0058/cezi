@@ -19,12 +19,30 @@ W3 阶段：路由 + 占位模板（最小可渲染）。
 W7 阶段：完整前端实现。
 """
 
+import sqlite3
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from flask import Blueprint, abort, current_app, g, render_template
 from markupsafe import Markup
 
 from ..seo import build_article_seo, build_articles_index_seo, build_page_seo
 
 pages_en_bp = Blueprint("pages_en", __name__)
+
+
+def _load_initial_daily_almanac() -> dict | None:
+    try:
+        timezone_name = current_app.config.get("DEFAULT_TIMEZONE", "Asia/Shanghai")
+        today_str = datetime.now(ZoneInfo(timezone_name)).strftime("%Y-%m-%d")
+        record = current_app.extensions["huangli"].get_daily_huangli(today_str)
+        if not record:
+            return None
+        return current_app.extensions["huangli_en"].translate_daily(
+            dict(record), scenario="", debug=False
+        )
+    except (ValueError, OSError, sqlite3.Error, KeyError):
+        return None
 
 
 def _render_en(template_name: str, seo_key: str, *, seo=None, **context):
@@ -50,19 +68,25 @@ def _render_en(template_name: str, seo_key: str, *, seo=None, **context):
 @pages_en_bp.get("/")
 def en_index():
     """英文首页"""
-    return _render_en("index.html", "en.home")
+    latest_articles = current_app.extensions["articles"].list_public()[:3]
+    return _render_en("index.html", "en.home", latest_articles=latest_articles)
 
 
 @pages_en_bp.get("/ask-oracle")
 def en_ask_oracle():
     """英文算事页（Ask the Oracle）"""
-    return _render_en("ask_oracle.html", "en.oracle")
+    related_articles = current_app.extensions["articles"].list_public()[:3]
+    return _render_en("ask_oracle.html", "en.oracle", related_articles=related_articles)
 
 
 @pages_en_bp.get("/daily-almanac")
 def en_daily_almanac():
     """英文黄历页（Daily Chinese Almanac）"""
-    return _render_en("daily_almanac.html", "en.almanac")
+    return _render_en(
+        "daily_almanac.html",
+        "en.almanac",
+        initial_almanac=_load_initial_daily_almanac(),
+    )
 
 
 @pages_en_bp.get("/birth-chart-reading")

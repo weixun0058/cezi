@@ -4,7 +4,21 @@
 繁体签文、解签、彭祖百忌等内容应来自已生成的数据表；OpenCC 仅允许用于离线数据构建脚本。
 """
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
+from bs4 import BeautifulSoup, Tag
 from flask import g, has_app_context
+
+UI_DICTIONARY_PATH = (
+    Path(__file__).resolve().parents[1] / "frontend" / "static" / "js" / "lang" / "dictionary.json"
+)
+_I18N_ATTR_MAP = (
+    ("data-i18n-placeholder", "placeholder"),
+    ("data-i18n-title", "title"),
+    ("data-i18n-aria-label", "aria-label"),
+)
 
 LANGS = ("zh-hans", "zh-hant")
 # 无语言参数的 API 与领域服务继续使用简体，保持历史兼容。
@@ -84,3 +98,48 @@ def get_report_section_titles(lang: str | None = None) -> dict:
     """根据语言返回论命报告章节标题。"""
     effective = lang or get_current_lang()
     return REPORT_SECTION_TITLES.get(effective, REPORT_SECTION_TITLES["zh-hans"])
+
+
+@lru_cache(maxsize=1)
+def _load_ui_dictionary() -> dict:
+    return json.loads(UI_DICTIONARY_PATH.read_text(encoding="utf-8"))
+
+
+def _translate_ui_key(key: str, lang: str, params_attr: str | None = None) -> str | None:
+    entry = _load_ui_dictionary().get(key)
+    if not isinstance(entry, dict):
+        return None
+    translations = entry.get("translations") or {}
+    text = translations.get(lang) or entry.get("source")
+    if not isinstance(text, str) or not text:
+        return None
+    if params_attr:
+        for pair in params_attr.split(","):
+            if ":" in pair:
+                name, value = pair.split(":", 1)
+                text = text.replace(f"{{{name.strip()}}}", value.strip())
+    return text
+
+
+def localize_chinese_html(html: str, lang: str) -> str:
+    """Server-side localize Chinese HTML markup for Traditional Chinese routes."""
+    if lang != "zh-hant":
+        return html
+    soup = BeautifulSoup(html, "html.parser")
+    for element in soup.find_all(attrs={"data-i18n": True}):
+        if any(isinstance(child, Tag) for child in element.contents):
+            continue
+        translated = _translate_ui_key(element["data-i18n"], lang, element.get("data-i18n-params"))
+        if translated is not None:
+            element.string = translated
+    for data_attr, html_attr in _I18N_ATTR_MAP:
+        for element in soup.find_all(attrs={data_attr: True}):
+            translated = _translate_ui_key(
+                element[data_attr], lang, element.get("data-i18n-params")
+            )
+            if translated is not None:
+                element[html_attr] = translated
+    for brand in soup.select(".cn-brand"):
+        if brand.get_text(strip=True) == "明照玄鉴":
+            brand.string = "明照玄鑑"
+    return str(soup)

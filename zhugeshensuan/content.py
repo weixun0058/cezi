@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
@@ -167,6 +168,21 @@ def _validate_markdown(body_markdown: str) -> str:
     return rendered
 
 
+def _strip_duplicate_leading_h1(body_html: str, title: str) -> str:
+    soup = BeautifulSoup(body_html, "html.parser")
+    normalized_title = " ".join(title.split()).casefold()
+    for node in list(soup.contents):
+        if isinstance(node, str) and not node.strip():
+            continue
+        if getattr(node, "name", None) == "h1":
+            heading_text = " ".join(node.get_text().split()).casefold()
+            if heading_text == normalized_title:
+                node.decompose()
+                return str(soup).strip()
+        break
+    return body_html
+
+
 def parse_article_text(text: str, *, source_name: str) -> Article:
     """Parse and validate one article using the same contract as production."""
     if not isinstance(text, str):
@@ -238,7 +254,7 @@ def parse_article_text(text: str, *, source_name: str) -> Article:
         tags=tags,
         source_notes=source_notes,
         body_markdown=body_markdown,
-        body_html=_validate_markdown(body_markdown),
+        body_html=_strip_duplicate_leading_h1(_validate_markdown(body_markdown), title),
     )
 
 

@@ -813,6 +813,63 @@ a:hover { border-bottom-color: var(--wo-accent); }
     background: var(--wo-surface-alt);
 }
 
+.en-article-preview-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 1.25rem;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.en-article-preview-list li {
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--wo-border);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface);
+}
+
+.en-article-preview-list a {
+    font-family: var(--wo-font-serif);
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+
+.en-article-preview-list p {
+    margin: 0.35rem 0 0;
+    color: var(--wo-text-soft);
+    font-size: 0.95rem;
+}
+
+.en-oracle-guide,
+.en-birth-chart-guide {
+    margin-top: 2.5rem;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--wo-border);
+    border-left: 3px solid var(--wo-accent-soft);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface);
+}
+
+.en-oracle-guide h2,
+.en-birth-chart-guide h2 {
+    margin-top: 1.4rem;
+    font-size: 1.2rem;
+}
+
+.en-oracle-guide h2:first-child,
+.en-birth-chart-guide h2:first-child {
+    margin-top: 0;
+}
+
+.en-oracle-guide ul {
+    padding-left: 1.2rem;
+    margin: 0.5rem 0 0;
+}
+
+.en-oracle-guide li {
+    margin-bottom: 0.35rem;
+}
+
 /* ============================================================
    页脚
    ============================================================ */

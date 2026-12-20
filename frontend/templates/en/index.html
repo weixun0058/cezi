@@ -34,6 +34,16 @@
 
 <section class="en-articles-preview">
     <h2>Latest Articles</h2>
+    {% if latest_articles %}
+    <ul class="en-article-preview-list">
+        {% for article in latest_articles %}
+        <li>
+            <a href="/articles/{{ article.slug }}">{{ article.title }}</a>
+            <p>{{ article.description }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
     <p><a href="/articles">Browse all articles →</a></p>
 </section>
 {% endblock %}

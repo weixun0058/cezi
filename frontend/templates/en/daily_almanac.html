@@ -1,7 +1,7 @@
 {% extends "en/base.html" %}
 
 {% block content %}
-<section class="en-almanac" data-almanac-app>
+<section class="en-almanac" data-almanac-app data-initial-date="{{ initial_almanac.date if initial_almanac else '' }}">
     <div class="en-almanac-hero">
         <p class="en-eyebrow">Traditional calendar, clearly explained</p>
         <h1>Daily Chinese Almanac</h1>
@@ -14,7 +14,7 @@
     <form class="en-almanac-controls" data-almanac-form>
         <label for="almanac-date">
             Date
-            <input type="date" id="almanac-date" name="date" data-almanac-date required>
+            <input type="date" id="almanac-date" name="date" data-almanac-date required{% if initial_almanac %} value="{{ initial_almanac.date }}"{% endif %}>
         </label>
         <label for="almanac-scenario">
             Focus
@@ -37,45 +37,61 @@
         <button type="button" class="en-btn en-btn-nav" data-nav="next">Next Day ▶</button>
     </div>
 
-    <div class="en-almanac-status" data-almanac-status role="status" aria-live="polite">
+    <div class="en-almanac-status" data-almanac-status role="status" aria-live="polite">{% if not initial_almanac %}
         Loading the almanac…
-    </div>
+    {% endif %}</div>
 
-    <div class="en-almanac-results" data-almanac-results hidden>
+    <div class="en-almanac-results" data-almanac-results{% if not initial_almanac %} hidden{% endif %}>
         <section class="en-almanac-summary">
             <div>
                 <span class="en-summary-label">Selected date</span>
-                <strong data-field="date">—</strong>
+                <strong data-field="date">{{ initial_almanac.date if initial_almanac and initial_almanac.date else ('Not listed' if initial_almanac else '—') }}</strong>
             </div>
             <div>
                 <span class="en-summary-label">Lunar date</span>
-                <strong data-field="lunar-date">—</strong>
+                <strong data-field="lunar-date">{{ initial_almanac.lunar_date if initial_almanac and initial_almanac.lunar_date else ('Not listed' if initial_almanac else '—') }}</strong>
             </div>
             <div>
                 <span class="en-summary-label">Zodiac</span>
-                <strong data-field="zodiac">—</strong>
+                <strong data-field="zodiac">{{ initial_almanac.zodiac if initial_almanac and initial_almanac.zodiac else ('Not listed' if initial_almanac else '—') }}</strong>
             </div>
             <div>
                 <span class="en-summary-label">Solar term</span>
-                <strong data-field="solar-term">—</strong>
+                <strong data-field="solar-term">{% if initial_almanac %}{{ initial_almanac.solar_term.current.name if initial_almanac.solar_term and initial_almanac.solar_term.current else 'Between solar terms' }}{% else %}—{% endif %}</strong>
             </div>
         </section>
 
+        {% set gz = initial_almanac.gan_zhi if initial_almanac and initial_almanac.gan_zhi else {} %}
+        {% set has_gz = gz.get('year') or gz.get('month') or gz.get('day') or gz.get('hour') %}
+        {% set st = initial_almanac.solar_term if initial_almanac and initial_almanac.solar_term else {} %}
+        {% set has_st = st.get('previous') or st.get('next') %}
+        {% set festivals = initial_almanac.festivals if initial_almanac and initial_almanac.festivals else [] %}
+        {% set specials = initial_almanac.special_indications if initial_almanac and initial_almanac.special_indications else [] %}
+        {% set safety_notices = initial_almanac.safety_notices if initial_almanac and initial_almanac.safety_notices else [] %}
         <div class="en-almanac-row-ganzhi-solar">
-            <section class="en-almanac-ganzhi" data-ganzhi-card hidden>
+            <section class="en-almanac-ganzhi" data-ganzhi-card{% if not has_gz %} hidden{% endif %}>
                 <h2>Heavenly Stems &amp; Earthly Branches</h2>
-                <dl data-list="ganzhi"></dl>
+                <dl data-list="ganzhi">{% if has_gz %}
+                    {% if gz.get('year') %}<dt>Year</dt><dd>{{ gz.get('year') }}</dd>{% endif %}
+                    {% if gz.get('month') %}<dt>Month</dt><dd>{{ gz.get('month') }}</dd>{% endif %}
+                    {% if gz.get('day') %}<dt>Day</dt><dd>{{ gz.get('day') }}</dd>{% endif %}
+                    {% if gz.get('hour') %}<dt>Hour</dt><dd>{{ gz.get('hour') }}</dd>{% endif %}
+                {% endif %}</dl>
             </section>
 
-            <section class="en-almanac-solar-terms" data-solar-terms-card hidden>
+            <section class="en-almanac-solar-terms" data-solar-terms-card{% if not has_st %} hidden{% endif %}>
                 <h2>Solar Terms</h2>
-                <dl data-list="solar-terms"></dl>
+                <dl data-list="solar-terms">{% if has_st %}
+                    {% if st.get('previous') %}<dt>Previous term</dt><dd>{{ st.previous.name }} ({{ st.previous.days_ago }} days ago)</dd>{% endif %}
+                    {% if st.get('current') %}<dt>Current term</dt><dd>{{ st.current.name }}</dd>{% endif %}
+                    {% if st.get('next') %}<dt>Next term</dt><dd>{{ st.next.name }} (in {{ st.next.days_ahead }} days)</dd>{% endif %}
+                {% endif %}</dl>
             </section>
         </div>
 
-        <section class="en-almanac-festivals" data-festivals-card hidden>
+        <section class="en-almanac-festivals" data-festivals-card{% if not festivals %} hidden{% endif %}>
             <h2>Festivals</h2>
-            <ul data-list="festivals"></ul>
+            <ul data-list="festivals">{% for f in festivals %}<li>{{ f.name }}{% if f.type %}<span class="en-festival-type"> ({{ f.type }})</span>{% endif %}</li>{% endfor %}</ul>
         </section>
 
         <section class="en-scenario-card" data-scenario-card hidden>
@@ -85,43 +101,70 @@
             <p class="en-scenario-next" data-field="scenario-next" hidden></p>
         </section>
 
-        <section class="en-almanac-safety-notice" data-safety-card hidden
+        <section class="en-almanac-safety-notice" data-safety-card{% if not safety_notices %} hidden{% endif %}
                  aria-labelledby="almanac-safety-heading">
             <h2 id="almanac-safety-heading">Legal matters notice</h2>
-            <ul data-list="safety-notices"></ul>
+            <ul data-list="safety-notices">{% for notice in safety_notices %}<li>{{ notice.text }}</li>{% endfor %}</ul>
         </section>
 
         <div class="en-almanac-grid">
             <section class="en-almanac-card en-almanac-card-favorable">
                 <h2>Traditionally Favored</h2>
-                <ul data-list="favorable"></ul>
+                <ul data-list="favorable">{% if initial_almanac %}{% for item in initial_almanac.favorable_activities or [] %}<li>{{ item.label or item.name or 'Reviewed indication' }}</li>{% else %}<li>No reviewed indication is listed.</li>{% endfor %}{% endif %}</ul>
             </section>
             <section class="en-almanac-card en-almanac-card-avoided">
                 <h2>Traditionally Avoided</h2>
-                <ul data-list="unfavorable"></ul>
+                <ul data-list="unfavorable">{% if initial_almanac %}{% for item in initial_almanac.unfavorable_activities or [] %}<li>{{ item.label or item.name or 'Reviewed indication' }}</li>{% else %}<li>No reviewed indication is listed.</li>{% endfor %}{% endif %}</ul>
             </section>
-            <section class="en-almanac-card en-almanac-card-special" data-special-card hidden>
+            <section class="en-almanac-card en-almanac-card-special" data-special-card{% if not specials %} hidden{% endif %}>
                 <h2>Special Indications</h2>
-                <ul data-list="special"></ul>
+                <ul data-list="special">{% for s in specials %}<li><strong>{{ s.label or s.type or '' }}</strong>{% if s.description %}<span class="en-special-desc"> — {{ s.description }}</span>{% endif %}</li>{% endfor %}</ul>
             </section>
             <section class="en-almanac-card en-almanac-card-fullspan">
                 <h2>Traditional Spirits</h2>
-                <div data-list="spirits"></div>
+                <div data-list="spirits">{% if initial_almanac %}
+                    <div class="en-spirit-group">
+                        <h3>Auspicious</h3>
+                        {% for spirit in initial_almanac.auspicious_spirits or [] %}
+                        <p class="en-spirit">{{ spirit.name }} ({{ spirit.pinyin }}) — {{ spirit.explanation }}</p>
+                        {% else %}
+                        <p>No reviewed spirit is listed.</p>
+                        {% endfor %}
+                    </div>
+                    <div class="en-spirit-group">
+                        <h3>Inauspicious</h3>
+                        {% for spirit in initial_almanac.inauspicious_spirits or [] %}
+                        <p class="en-spirit">{{ spirit.name }} ({{ spirit.pinyin }}) — {{ spirit.explanation }}</p>
+                        {% else %}
+                        <p>No reviewed spirit is listed.</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}</div>
             </section>
             <section class="en-almanac-card">
                 <h2>Directions</h2>
-                <dl data-list="directions"></dl>
+                <dl data-list="directions">{% if initial_almanac %}
+                    {% set dirs = initial_almanac.directions or {} %}
+                    <dt>Joy</dt><dd>{{ (dirs.joy.direction ~ ' (' ~ dirs.joy.trigram ~ ')') if dirs.get('joy') else 'Not listed' }}</dd>
+                    <dt>Fortune</dt><dd>{{ (dirs.fortune.direction ~ ' (' ~ dirs.fortune.trigram ~ ')') if dirs.get('fortune') else 'Not listed' }}</dd>
+                    <dt>Wealth</dt><dd>{{ (dirs.wealth.direction ~ ' (' ~ dirs.wealth.trigram ~ ')') if dirs.get('wealth') else 'Not listed' }}</dd>
+                {% endif %}</dl>
             </section>
             <section class="en-almanac-card">
                 <h2>Conflict &amp; Clash</h2>
-                <dl data-list="clash"></dl>
+                <dl data-list="clash">{% if initial_almanac %}
+                    {% set clash = initial_almanac.conflict_clash or {} %}
+                    <dt>Clashes with</dt><dd>{{ clash.get('clashes_with') or 'Not listed' }}</dd>
+                    <dt>Clash pillar</dt><dd>{{ clash.get('clash_pillar') or 'Not listed' }}</dd>
+                    <dt>Direction to approach with care</dt><dd>{{ clash.get('inauspicious_direction') or 'Not listed' }}</dd>
+                {% endif %}</dl>
             </section>
         </div>
 
         <section class="en-almanac-context">
             <h2>How to read this page</h2>
-            <p data-field="responsible-use">—</p>
-            <p data-field="footer-disclaimer">—</p>
+            <p data-field="responsible-use">{{ initial_almanac.responsible_use if initial_almanac and initial_almanac.responsible_use else ('Not listed' if initial_almanac else '—') }}</p>
+            <p data-field="footer-disclaimer">{{ initial_almanac.footer_disclaimer if initial_almanac and initial_almanac.footer_disclaimer else ('Not listed' if initial_almanac else '—') }}</p>
         </section>
 
         <section class="en-almanac-week en-week-section" data-week-section>

@@ -204,3 +204,21 @@ def test_lunar_date_handlers_use_project_formatters_not_lunar_to_string():
         ), f"{handler.name} 不应再定义 calendar.month_prefix_leap，已迁移到 lunar-format.js"
         assert "month.toString()" not in script
         assert "chineseDigits" not in script
+
+
+def test_traditional_chinese_routes_server_render_traditional_text(client):
+    home = client.get("/zh-hant").get_data(as_text=True)
+    divination = client.get("/zh-hant/divination").get_data(as_text=True)
+    almanac = client.get("/zh-hant/almanac").get_data(as_text=True)
+    bazi = client.get("/zh-hant/bazi").get_data(as_text=True)
+    simp_home = client.get("/zh-hans").get_data(as_text=True)
+
+    assert "諸葛神算" in home
+    assert "請書三字" in home
+    assert "開始測算" in home
+    assert "明照玄鑑" in home
+    assert "請書三字" in divination
+    assert "黃曆" in almanac
+    assert "論命" in bazi
+    assert "诸葛神算" in simp_home
+    assert "请书三字" in simp_home

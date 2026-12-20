@@ -182,6 +182,27 @@ def test_open_graph_matches_page_metadata(client, path, locale):
     assert soup.find("meta", property="og:type")["content"] == "website"
     assert soup.find("meta", property="og:site_name")["content"] == "Wise Oracle"
     assert soup.find("meta", property="og:locale")["content"] == locale
+    expected_og_image = "https://getwiseoracle.com/static/images/og-wise-oracle.png"
+    assert soup.find("meta", property="og:image")["content"] == expected_og_image
+    assert soup.find("meta", property="og:image:width")["content"] == "1200"
+    assert soup.find("meta", property="og:image:height")["content"] == "630"
+    assert soup.find("meta", attrs={"name": "twitter:card"})["content"] == "summary_large_image"
+    assert soup.find("meta", attrs={"name": "twitter:title"})["content"] == soup.title.get_text(
+        strip=True
+    )
+    assert soup.find("meta", attrs={"name": "twitter:description"})["content"] == description
+    assert soup.find("meta", attrs={"name": "twitter:image"})["content"] == expected_og_image
+
+
+def test_og_image_asset_is_served_as_png_and_not_host_polluted(client):
+    page = client.get("/", headers={"Host": "attacker.example"})
+    body = page.get_data(as_text=True)
+    assert 'content="https://getwiseoracle.com/static/images/og-wise-oracle.png"' in body
+    assert "attacker.example" not in body
+
+    with client.get("/static/images/og-wise-oracle.png") as image:
+        assert image.status_code == 200
+        assert image.data.startswith(b"\x89PNG\r\n\x1a\n")
 
 
 @pytest.mark.parametrize(

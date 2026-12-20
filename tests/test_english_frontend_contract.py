@@ -375,3 +375,61 @@ def test_w78_focus_and_mobile_contracts_are_present():
     assert ".en-words-row, .en-numbers-row { grid-template-columns: 1fr" in css
     assert "ArrowLeft" in oracle_js
     assert "ArrowRight" in oracle_js
+
+
+def test_daily_almanac_server_renders_initial_content(client):
+    raw = _raw(client, "/daily-almanac")
+    soup = BeautifulSoup(raw, "html.parser")
+    results = soup.select_one("[data-almanac-results]")
+    status = soup.select_one("[data-almanac-status]")
+
+    assert results is not None
+    assert not results.has_attr("hidden")
+    assert "Loading the almanac" not in status.get_text(" ", strip=True)
+    assert soup.select_one('[data-field="zodiac"]').get_text(strip=True) not in {"", "—"}
+    assert soup.select_one('[data-list="favorable"]').find_all("li")
+    assert soup.select_one('[data-list="unfavorable"]').find_all("li")
+    assert soup.select_one("[data-safety-card]") is not None
+    assert soup.select_one('[data-list="safety-notices"]') is not None
+
+
+def test_homepage_links_to_published_articles_and_oracle_mentions_yes_no_reflection(
+    tmp_path, reference_db
+):
+    from app import create_app
+
+    articles_path = tmp_path / "articles"
+    articles_path.mkdir()
+    (articles_path / "sample-guide.md").write_text(
+        "+++\n"
+        'slug = "sample-guide"\n'
+        'title = "Sample Cultural Guide"\n'
+        'description = "Short guide description."\n'
+        'published_at = "2026-07-15"\n'
+        'status = "published"\n'
+        'tags = ["culture"]\n'
+        "+++\n"
+        "## Overview\n\nHelpful context.\n",
+        encoding="utf-8",
+    )
+    app = create_app(
+        {
+            "TESTING": True,
+            "SITE_BASE_URL": "https://getwiseoracle.com",
+            "CONTACT_EMAIL": "5siwei@gmail.com",
+            "AI_API_KEY": "",
+            "AI_GLOBAL_DAILY_LIMIT": 100,
+            "REFERENCE_DB_PATH": reference_db,
+            "RUNTIME_DB_PATH": tmp_path / "runtime.db",
+            "ARTICLES_PATH": articles_path,
+        }
+    )
+    local_client = app.test_client()
+
+    home_html = local_client.get("/").get_data(as_text=True)
+    assert 'href="/articles/sample-guide"' in home_html
+    assert "Sample Cultural Guide" in home_html
+
+    oracle_html = local_client.get("/ask-oracle").get_data(as_text=True)
+    assert "yes-or-no" in oracle_html.lower()
+    assert 'href="/articles/sample-guide"' in oracle_html

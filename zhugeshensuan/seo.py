@@ -8,6 +8,10 @@ from urllib.parse import urlsplit
 from .content import SLUG_PATTERN, Article
 
 SITE_NAME = "Wise Oracle"
+DEFAULT_OG_IMAGE_PATH = "/static/images/og-wise-oracle.png"
+OG_IMAGE_WIDTH = 1200
+OG_IMAGE_HEIGHT = 630
+MAX_ARTICLE_TITLE_WITH_BRAND = 60
 
 OG_LOCALES = {
     "en": "en_US",
@@ -65,8 +69,8 @@ PAGE_SPECS = {
     ),
     "en.oracle": SEOPage(
         "Ask the Oracle — Free Chinese Oracle Sign Reading",
-        "Hold a question in mind and draw a Zhuge Oracle sign for cultural "
-        "reflection. Not fortune telling — a mirror for self-examination.",
+        "Hold a yes-or-no dilemma or life question in mind and draw a Zhuge Oracle sign "
+        "for cultural reflection. Not fortune telling — a mirror for self-examination.",
         "/ask-oracle",
         "en",
         "oracle",
@@ -220,6 +224,7 @@ def _build_page_seo(base_url: str, page_key: str, spec: SEOPage) -> dict:
 
     canonical_url = absolute_public_url(base_url, spec.canonical_path)
     site_url = absolute_public_url(base_url, "/")
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
     json_ld = []
     if spec.indexable:
         if page_key == "en.home":
@@ -256,6 +261,9 @@ def _build_page_seo(base_url: str, page_key: str, spec: SEOPage) -> dict:
         "alternates": alternates,
         "og_type": spec.og_type,
         "og_locale": OG_LOCALES[spec.language],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
         "language": spec.language,
         "site_name": SITE_NAME,
         "json_ld": json_ld,
@@ -284,7 +292,14 @@ def build_article_seo(base_url: str, article: Article) -> dict:
     canonical_path = f"/articles/{article.slug}"
     canonical_url = absolute_public_url(base_url, canonical_path)
     site_url = absolute_public_url(base_url, "/")
-    title = f"{article.title} — {SITE_NAME}"
+    og_image_url = absolute_public_url(base_url, DEFAULT_OG_IMAGE_PATH)
+    branded_title = f"{article.title} — {SITE_NAME}"
+    title = branded_title if len(branded_title) <= MAX_ARTICLE_TITLE_WITH_BRAND else article.title
+    organization = {
+        "@type": "Organization",
+        "name": SITE_NAME,
+        "url": site_url,
+    }
     web_page = {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -308,6 +323,9 @@ def build_article_seo(base_url: str, article: Article) -> dict:
         "datePublished": article.published_at.isoformat(),
         "dateModified": (article.updated_at or article.published_at).isoformat(),
         "inLanguage": "en",
+        "author": organization,
+        "publisher": organization,
+        "image": [og_image_url],
         "isPartOf": {
             "@type": "WebSite",
             "name": SITE_NAME,
@@ -322,6 +340,9 @@ def build_article_seo(base_url: str, article: Article) -> dict:
         "alternates": {},
         "og_type": "article",
         "og_locale": OG_LOCALES["en"],
+        "og_image": og_image_url,
+        "og_image_width": OG_IMAGE_WIDTH,
+        "og_image_height": OG_IMAGE_HEIGHT,
         "language": "en",
         "site_name": SITE_NAME,
         "json_ld": [web_page, article_graph],

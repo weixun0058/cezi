@@ -304,10 +304,41 @@ def test_article_routes_render_published_content_and_dynamic_seo(tmp_path, refer
     article_graph = next(graph for graph in graphs if graph["@type"] == "Article")
     assert article_graph["datePublished"] == "2026-07-15"
     assert article_graph["dateModified"] == "2026-07-16"
+    assert article_graph["author"] == {
+        "@type": "Organization",
+        "name": "Wise Oracle",
+        "url": "https://getwiseoracle.com/",
+    }
+    assert article_graph["publisher"] == article_graph["author"]
+    assert article_graph["image"] == ["https://getwiseoracle.com/static/images/og-wise-oracle.png"]
+    assert detail_soup.title.get_text(strip=True) == "How to Read Oracle Signs — Wise Oracle"
 
     sitemap = client.get("/sitemap.xml").get_data(as_text=True)
     assert "https://getwiseoracle.com/articles</loc>" in sitemap
     assert "https://getwiseoracle.com/articles/reading-oracle-signs</loc>" in sitemap
+
+
+def test_duplicate_leading_h1_is_stripped_and_long_title_omits_brand_suffix(tmp_path, reference_db):
+    articles_path = tmp_path / "articles"
+    long_title = "What Is Zhuge Shensuan? A Cultural Guide to Zhuge Oracle"
+    write_article(
+        articles_path,
+        "what-is-zhuge-shensuan",
+        title=long_title,
+        body=f"# {long_title}\n\n## History\n\nOpening paragraph.",
+    )
+    app = create_article_app(articles_path, tmp_path, reference_db)
+    client = app.test_client()
+
+    article = app.extensions["articles"].get_public("what-is-zhuge-shensuan")
+    assert article is not None
+    assert article.body_markdown.startswith(f"# {long_title}")
+
+    detail_response = client.get("/articles/what-is-zhuge-shensuan")
+    detail_soup = BeautifulSoup(detail_response.get_data(as_text=True), "html.parser")
+    assert detail_response.status_code == 200
+    assert [h.get_text(strip=True) for h in detail_soup.find_all("h1")] == [long_title]
+    assert detail_soup.title.get_text(strip=True) == long_title
 
 
 def test_draft_future_and_unknown_articles_stay_private(tmp_path, reference_db):
