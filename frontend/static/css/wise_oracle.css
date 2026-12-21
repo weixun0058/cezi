@@ -2136,23 +2136,113 @@ a:hover { border-bottom-color: var(--wo-accent); }
     color: #4f3b2b;
 }
 
+.om-page-label.is-page-bump {
+    animation: omPageBump 0.28s cubic-bezier(0.22, 0.9, 0.3, 1.15);
+}
+
+@keyframes omPageBump {
+    0% { transform: scale(1); color: inherit; }
+    40% { transform: scale(1.1); color: #8b1313; }
+    100% { transform: scale(1); color: inherit; }
+}
+
 .om-grid-frame {
     position: relative;
-    perspective: 900px;
+    perspective: 1100px;
+    perspective-origin: 50% 50%;
     padding: 0.45rem;
     border: 2px solid #9d3f2c;
+    border-right: 4px solid #8b2d1f;
     border-radius: 4px;
     background: rgba(255, 250, 238, 0.86);
+    box-shadow: inset -4px 0 6px rgba(92, 42, 18, 0.14), 3px 3px 0 rgba(139, 69, 19, 0.12);
     overflow: hidden;
 }
 
-.om-grid-frame.is-turning {
-    animation: omPageTurn 0.2s ease;
+.om-turn-under-shadow {
+    position: absolute;
+    inset: 0.45rem;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(44, 24, 16, 0.04) 0%,
+        rgba(44, 24, 16, 0.34) 52%,
+        rgba(44, 24, 16, 0.56) 100%
+    );
+    opacity: 0;
 }
 
-@keyframes omPageTurn {
-    0% { opacity: 0.55; transform: rotateY(-12deg) translateX(10px); }
-    100% { opacity: 1; transform: rotateY(0deg) translateX(0); }
+.om-turn-under-shadow.is-flipping {
+    animation-name: omUnderShadowSweep;
+    animation-timing-function: cubic-bezier(0.32, 0.08, 0.24, 1);
+    animation-fill-mode: forwards;
+}
+
+@keyframes omUnderShadowSweep {
+    0% { opacity: 0.92; transform: translateX(-10%); }
+    55% { opacity: 0.55; transform: translateX(35%); }
+    100% { opacity: 0; transform: translateX(100%); }
+}
+
+.om-turn-leaf {
+    position: absolute;
+    inset: 0.45rem;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(100deg, #fffdf5 0%, #f7ebd2 72%, #ead7b2 100%);
+    transform-origin: right center;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    box-shadow: -2px 0 10px rgba(44, 24, 16, 0.22);
+}
+
+.om-turn-leaf-grid {
+    width: 100%;
+    height: 100%;
+}
+
+.om-turn-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 250, 236, 0.55) 45%,
+        rgba(139, 69, 19, 0.18) 85%,
+        rgba(74, 34, 14, 0.28) 100%
+    );
+    opacity: 0.85;
+}
+
+.om-turn-leaf.is-flipping {
+    animation-name: omBookLeafTurn;
+    animation-timing-function: cubic-bezier(0.32, 0.06, 0.22, 1);
+    animation-fill-mode: forwards;
+}
+
+@keyframes omBookLeafTurn {
+    0% {
+        transform: rotateY(0deg) skewY(0deg) scale(1);
+        box-shadow: -2px 0 8px rgba(44, 24, 16, 0.18);
+        opacity: 1;
+    }
+    32% {
+        transform: rotateY(36deg) skewY(-1.8deg) scale(0.985);
+        box-shadow: -16px 6px 26px rgba(44, 24, 16, 0.36);
+        opacity: 1;
+    }
+    72% {
+        transform: rotateY(84deg) skewY(-2.4deg) scale(0.97);
+        box-shadow: -10px 4px 18px rgba(44, 24, 16, 0.26);
+        opacity: 0.94;
+    }
+    100% {
+        transform: rotateY(108deg) skewY(-1.2deg) scale(0.96);
+        box-shadow: -2px 0 4px rgba(44, 24, 16, 0.08);
+        opacity: 0;
+    }
 }
 
 .om-grid {

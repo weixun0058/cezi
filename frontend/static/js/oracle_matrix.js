@@ -7,6 +7,7 @@
     'use strict';
 
     var activeSessions = new WeakMap();
+    var BASE_PACE_SCALE = 2;
 
     var COPY = {
         'zh-hans': {
@@ -146,6 +147,20 @@
         }
     }
 
+    function clearPageTurn(ui) {
+        if (!ui) return;
+        if (ui.gridFrame) {
+            ui.gridFrame.classList.remove('is-turning');
+            var overlays = ui.gridFrame.querySelectorAll('.om-turn-leaf, .om-turn-under-shadow');
+            overlays.forEach(function (node) {
+                if (node.parentNode) node.parentNode.removeChild(node);
+            });
+        }
+        if (ui.pageEl) {
+            ui.pageEl.classList.remove('is-page-bump');
+        }
+    }
+
     function reset(container) {
         if (!container) return;
         var prev = activeSessions.get(container);
@@ -153,19 +168,23 @@
             prev.cancelled = true;
             clearTimers(prev);
             removeHero(prev);
+            if (prev.ui) clearPageTurn(prev.ui);
             activeSessions.delete(container);
         }
         container.replaceChildren();
     }
 
-    function sleep(session, ms) {
+    function paceMs(session, ms) {
+        return Math.max(8, Math.round((ms * BASE_PACE_SCALE) / (session.speed || 1)));
+    }
+
+    function rawSleep(session, ms) {
         return new Promise(function (resolve) {
             if (!session || session.cancelled || session.finished) {
                 resolve(false);
                 return;
             }
-            var factor = session.speed || 1;
-            var wait = Math.max(8, Math.round(ms / factor));
+            var wait = Math.max(8, Math.round(ms));
             var id = setTimeout(function () {
                 if (session.cancelled || session.finished) {
                     resolve(false);
@@ -175,6 +194,13 @@
             }, wait);
             session.timers.push(id);
         });
+    }
+
+    function sleep(session, ms) {
+        if (!session || session.cancelled || session.finished) {
+            return Promise.resolve(false);
+        }
+        return rawSleep(session, paceMs(session, ms));
     }
 
     function buildUI(container, copy, themeClass) {
@@ -233,6 +259,7 @@
             formulaEl: formulaEl,
             noteEl: noteEl,
             gridFrame: gridFrame,
+            grid: grid,
             cells: cells,
             ribbon: ribbon,
             ribbonChars: ribbonChars,
@@ -306,16 +333,10 @@
         return typeof raw === 'string' ? (raw.charAt(index) || '○') : (raw[index] || '○');
     }
 
-    function paintPage(ui, trace, pageNum, hitSlots, activeSlot, copy, triggerFlip) {
+    function paintPage(ui, trace, pageNum, hitSlots, activeSlot, copy) {
         var start = (pageNum - 1) * 100 + 1;
         var end = start + 99;
         ui.pageEl.textContent = copy.page(pageNum, start + '–' + end);
-
-        if (triggerFlip) {
-            ui.gridFrame.classList.remove('is-turning');
-            void ui.gridFrame.offsetWidth;
-            ui.gridFrame.classList.add('is-turning');
-        }
 
         for (var i = 0; i < 100; i += 1) {
             var ch = pageCharAt(trace, pageNum, i);
@@ -326,6 +347,41 @@
             if (hitSlots[pageNum + ':' + i]) cell.classList.add('is-visited');
             if (i === activeSlot) cell.classList.add('is-active');
         }
+    }
+
+    async function flipToPage(session, ui, trace, nextPage, hitSlots, copy, durationBase) {
+        if (session.cancelled || session.finished) return false;
+        clearPageTurn(ui);
+        clearScanTrail(ui);
+
+        var oldGridClone = ui.grid.cloneNode(true);
+        oldGridClone.removeAttribute('aria-label');
+        oldGridClone.classList.add('om-turn-leaf-grid');
+
+        var leaf = createEl('div', 'om-turn-leaf');
+        var sheen = createEl('div', 'om-turn-sheen');
+        leaf.append(oldGridClone, sheen);
+
+        var underShadow = createEl('div', 'om-turn-under-shadow');
+
+        paintPage(ui, trace, nextPage, hitSlots, -1, copy, false);
+
+        ui.pageEl.classList.remove('is-page-bump');
+        void ui.pageEl.offsetWidth;
+        ui.pageEl.classList.add('is-page-bump');
+
+        var durMs = Math.max(150, paceMs(session, durationBase || 200));
+        leaf.style.animationDuration = durMs + 'ms';
+        underShadow.style.animationDuration = durMs + 'ms';
+
+        ui.gridFrame.append(underShadow, leaf);
+        void leaf.offsetWidth;
+        underShadow.classList.add('is-flipping');
+        leaf.classList.add('is-flipping');
+
+        var ok = await rawSleep(session, durMs + 15);
+        clearPageTurn(ui);
+        return ok;
     }
 
     function clearScanTrail(ui) {
@@ -427,7 +483,7 @@
         var dx = destCX - heroCX;
         var dy = destCY - heroCY;
         var targetScale = Math.max(0.22, Math.min(0.45, destRect.width / Math.max(heroRect.width, 1)));
-        var flyMs = Math.max(200, Math.round(420 / (session.speed || 1)));
+        var flyMs = Math.max(220, paceMs(session, 360));
 
         caption.classList.add('is-hidden');
         hero.style.transition =
@@ -437,7 +493,7 @@
             targetScale.toFixed(3) + ')';
         hero.style.opacity = '0.92';
 
-        var arrived = await sleep(session, flyMs + 20);
+        var arrived = await rawSleep(session, flyMs + 20);
         removeHero(session);
         if (!arrived) return false;
 
@@ -455,7 +511,8 @@
             finished: false,
             timers: [],
             floatingEl: null,
-            speed: 1
+            speed: 1,
+            ui: ui
         };
         activeSessions.set(container, session);
 
@@ -479,6 +536,7 @@
             session.finished = true;
             clearTimers(session);
             removeHero(session);
+            clearPageTurn(ui);
             clearScanTrail(ui);
 
             ui.ribbonChars.replaceChildren();
@@ -575,15 +633,16 @@
                         : copy.jump(prevGlobal, step.global_index);
 
                     if (prevGlobal === null) {
-                        // First lookup: flip through any prior pages, then visibly scan down to start_index
-                        for (var fp = 1; fp < targetPage; fp += 1) {
-                            paintPage(ui, trace, fp, hitSlots, -1, copy, true);
-                            ui.noteEl.textContent = copy.flipping(fp, step.global_index);
-                            markScanCursor(ui, Math.min(99, 25 + fp * 15));
-                            if (!(await sleep(session, 85))) return;
-                        }
-                        if (currentPage !== targetPage) {
-                            paintPage(ui, trace, targetPage, hitSlots, -1, copy, true);
+                        // First lookup: flip through any prior pages from page 1, then scan down to start_index
+                        if (targetPage > 1) {
+                            for (var fp = 2; fp < targetPage; fp += 1) {
+                                ui.noteEl.textContent = copy.flipping(fp, step.global_index);
+                                if (!(await flipToPage(session, ui, trace, fp, hitSlots, copy, 190))) return;
+                                markScanCursor(ui, Math.min(99, 25 + fp * 15));
+                                if (!(await sleep(session, 45))) return;
+                            }
+                            ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
+                            if (!(await flipToPage(session, ui, trace, targetPage, hitSlots, copy, 220))) return;
                             currentPage = targetPage;
                         }
                         var initFrom = targetSlot > 32 ? Math.max(0, targetSlot - 28) : 0;
@@ -607,15 +666,16 @@
                                 ))) return;
                             }
                             for (var p = currentPage + 1; p < targetPage; p += 1) {
-                                paintPage(ui, trace, p, hitSlots, -1, copy, true);
                                 ui.noteEl.textContent = copy.flipping(p, step.global_index);
-                                // Brief brush sweep cue across intermediate real page
+                                if (!(await flipToPage(session, ui, trace, p, hitSlots, copy, 190))) return;
+                                // Brief brush sweep cue across newly revealed intermediate real page
                                 markScanCursor(ui, 34);
-                                if (!(await sleep(session, 52))) return;
+                                if (!(await sleep(session, 40))) return;
                                 markScanCursor(ui, 78);
-                                if (!(await sleep(session, 52))) return;
+                                if (!(await sleep(session, 40))) return;
                             }
-                            paintPage(ui, trace, targetPage, hitSlots, -1, copy, true);
+                            ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
+                            if (!(await flipToPage(session, ui, trace, targetPage, hitSlots, copy, 220))) return;
                             var landFrom = Math.max(0, targetSlot - 15);
                             if (!(await sweepSlots(
                                 session, ui, targetPage, landFrom, targetSlot, step.global_index, copy,
