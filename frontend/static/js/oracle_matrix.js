@@ -8,6 +8,9 @@
 
     var activeSessions = new WeakMap();
     var BASE_PACE_SCALE = 2;
+    var FAST_CELL_BASE_MS = 7;
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var curlSeq = 0;
 
     var COPY = {
         'zh-hans': {
@@ -148,13 +151,29 @@
             session.timers.forEach(function (id) { clearTimeout(id); });
             session.timers = [];
         }
+        if (session.rafId !== null && session.rafId !== undefined) {
+            if (typeof window.cancelAnimationFrame === 'function') {
+                window.cancelAnimationFrame(session.rafId);
+            } else {
+                clearTimeout(session.rafId);
+            }
+            session.rafId = null;
+        }
     }
 
     function clearPageTurn(ui) {
         if (!ui) return;
+        if (ui.pageStage) {
+            var stageOverlays = ui.pageStage.querySelectorAll('.om-curl-old, .om-curl-svg');
+            stageOverlays.forEach(function (node) {
+                if (node.parentNode) node.parentNode.removeChild(node);
+            });
+        }
         if (ui.gridFrame) {
             ui.gridFrame.classList.remove('is-turning');
-            var overlays = ui.gridFrame.querySelectorAll('.om-turn-leaf, .om-turn-under-shadow');
+            var overlays = ui.gridFrame.querySelectorAll(
+                '.om-turn-leaf, .om-turn-under-shadow, .om-curl-old, .om-curl-svg'
+            );
             overlays.forEach(function (node) {
                 if (node.parentNode) node.parentNode.removeChild(node);
             });
@@ -234,6 +253,7 @@
         statusBar.append(formulaEl, noteEl);
 
         var gridFrame = createEl('div', 'om-grid-frame');
+        var pageStage = createEl('div', 'om-page-stage');
         var grid = createEl('div', 'om-grid');
         grid.setAttribute('aria-label', copy.title);
         var cells = [];
@@ -246,7 +266,8 @@
             grid.appendChild(cell);
             cells.push(cell);
         }
-        gridFrame.appendChild(grid);
+        pageStage.appendChild(grid);
+        gridFrame.appendChild(pageStage);
 
         var ribbon = createEl('div', 'om-ribbon');
         var ribbonLabel = createEl('span', 'om-ribbon-label', copy.ribbonLabel);
@@ -262,6 +283,7 @@
             formulaEl: formulaEl,
             noteEl: noteEl,
             gridFrame: gridFrame,
+            pageStage: pageStage,
             grid: grid,
             cells: cells,
             ribbon: ribbon,
@@ -352,27 +374,79 @@
         }
     }
 
-    async function flipToPage(session, ui, trace, fromPage, nextPage, hitSlots, copy, durationBase) {
-        if (session.cancelled || session.finished) return false;
+    function createSvgEl(tag, attrs) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+            Object.keys(attrs).forEach(function (k) {
+                el.setAttribute(k, String(attrs[k]));
+            });
+        }
+        return el;
+    }
+
+    function clipPolygonHalfPlane(poly, evalFn, keepPositive) {
+        if (!poly.length) return [];
+        var out = [];
+        var n = poly.length;
+        for (var i = 0; i < n; i += 1) {
+            var a = poly[i];
+            var b = poly[(i + 1) % n];
+            var fa = evalFn(a);
+            var fb = evalFn(b);
+            var aIn = keepPositive ? fa >= 0 : fa <= 0;
+            var bIn = keepPositive ? fb >= 0 : fb <= 0;
+            if (aIn && bIn) {
+                out.push(b);
+            } else if (aIn && !bIn) {
+                var t1 = fa / (fa - fb);
+                out.push({ x: a.x + t1 * (b.x - a.x), y: a.y + t1 * (b.y - a.y) });
+            } else if (!aIn && bIn) {
+                var t2 = fa / (fa - fb);
+                out.push({ x: a.x + t2 * (b.x - a.x), y: a.y + t2 * (b.y - a.y) });
+                out.push(b);
+            }
+        }
+        return out;
+    }
+
+    function reflectPolygon(poly, nx, ny, s, height, curlFactor) {
+        var factor = 2 * (curlFactor || 0.88);
+        return poly.map(function (p) {
+            var dist = s - (nx * p.x + ny * (height - p.y));
+            if (dist <= 0) return { x: p.x, y: p.y };
+            return {
+                x: p.x + factor * dist * nx,
+                y: p.y - factor * dist * ny
+            };
+        });
+    }
+
+    function polyToCssPoints(poly) {
+        return poly.map(function (p) {
+            return p.x.toFixed(1) + 'px ' + p.y.toFixed(1) + 'px';
+        }).join(', ');
+    }
+
+    function polyToSvgPoints(poly) {
+        return poly.map(function (p) {
+            return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+        }).join(' ');
+    }
+
+    function flipToPage(session, ui, trace, fromPage, nextPage, hitSlots, copy, durationBase) {
+        if (session.cancelled || session.finished) return Promise.resolve(false);
         clearPageTurn(ui);
         clearScanTrail(ui);
 
+        var stage = ui.pageStage || ui.gridFrame;
+        var W = stage.clientWidth || 300;
+        var H = stage.clientHeight || 300;
+
+        var oldLeaf = createEl('div', 'om-curl-old');
         var oldGridClone = ui.grid.cloneNode(true);
         oldGridClone.removeAttribute('aria-label');
-        oldGridClone.classList.add('om-turn-leaf-grid');
-
-        var leaf = createEl('div', 'om-turn-leaf');
-        var front = createEl('div', 'om-turn-front');
-        var badge = createEl('span', 'om-turn-badge', copy.leafBadge(fromPage));
-        var curlEdge = createEl('div', 'om-turn-curl-edge');
-        var sheen = createEl('div', 'om-turn-sheen');
-        front.append(oldGridClone, badge, curlEdge, sheen);
-
-        var back = createEl('div', 'om-turn-back');
-        back.appendChild(createEl('span', 'om-turn-back-mark', copy.leafBadge(fromPage)));
-        leaf.append(front, back);
-
-        var underShadow = createEl('div', 'om-turn-under-shadow');
+        oldGridClone.classList.add('om-curl-old-grid');
+        oldLeaf.append(oldGridClone, createEl('span', 'om-curl-badge', copy.leafBadge(fromPage)));
 
         paintPage(ui, trace, nextPage, hitSlots, -1, copy, false);
 
@@ -380,18 +454,172 @@
         void ui.pageEl.offsetWidth;
         ui.pageEl.classList.add('is-page-bump');
 
-        var durMs = Math.max(240, paceMs(session, durationBase || 320));
-        leaf.style.animationDuration = durMs + 'ms';
-        underShadow.style.animationDuration = durMs + 'ms';
+        curlSeq += 1;
+        var uid = 'omc' + curlSeq;
+        var svg = createSvgEl('svg', {
+            class: 'om-curl-svg',
+            viewBox: '0 0 ' + W + ' ' + H,
+            'aria-hidden': 'true'
+        });
+        var defs = createSvgEl('defs');
 
-        ui.gridFrame.append(underShadow, leaf);
-        void leaf.offsetWidth;
-        underShadow.classList.add('is-flipping');
-        leaf.classList.add('is-flipping');
+        var filter = createSvgEl('filter', {
+            id: uid + 'shadow',
+            x: '-30%',
+            y: '-30%',
+            width: '160%',
+            height: '160%'
+        });
+        filter.appendChild(createSvgEl('feGaussianBlur', { stdDeviation: 6 }));
+        var comp = createSvgEl('feComponentTransfer');
+        comp.appendChild(createSvgEl('feFuncA', { type: 'linear', slope: 0.34 }));
+        filter.appendChild(comp);
+        defs.appendChild(filter);
 
-        var ok = await rawSleep(session, durMs + 20);
-        clearPageTurn(ui);
-        return ok;
+        var flapGrad = createSvgEl('linearGradient', {
+            id: uid + 'flap',
+            gradientUnits: 'userSpaceOnUse',
+            x1: 0, y1: H, x2: W * 0.5, y2: H * 0.5
+        });
+        flapGrad.append(
+            createSvgEl('stop', { offset: '0%', 'stop-color': '#c7aa7a' }),
+            createSvgEl('stop', { offset: '22%', 'stop-color': '#fffef8' }),
+            createSvgEl('stop', { offset: '56%', 'stop-color': '#f3e3bf' }),
+            createSvgEl('stop', { offset: '100%', 'stop-color': '#dcc08c' })
+        );
+        defs.appendChild(flapGrad);
+
+        var underGrad = createSvgEl('linearGradient', {
+            id: uid + 'under',
+            gradientUnits: 'userSpaceOnUse',
+            x1: 0, y1: H, x2: 0, y2: H
+        });
+        underGrad.append(
+            createSvgEl('stop', { offset: '0%', 'stop-color': 'rgba(36, 16, 6, 0.38)' }),
+            createSvgEl('stop', { offset: '100%', 'stop-color': 'rgba(36, 16, 6, 0)' })
+        );
+        defs.appendChild(underGrad);
+        svg.appendChild(defs);
+
+        var underShadowPoly = createSvgEl('polygon', { fill: 'url(#' + uid + 'under)' });
+        var flapShadowPoly = createSvgEl('polygon', {
+            fill: 'rgba(36, 16, 6, 0.9)',
+            filter: 'url(#' + uid + 'shadow)'
+        });
+        var flapPoly = createSvgEl('polygon', {
+            fill: 'url(#' + uid + 'flap)',
+            stroke: '#b8915c',
+            'stroke-width': 0.9
+        });
+        svg.append(underShadowPoly, flapShadowPoly, flapPoly);
+        stage.append(oldLeaf, svg);
+
+        var durMs = Math.max(220, paceMs(session, durationBase || 280));
+        var rect = [
+            { x: 0, y: 0 },
+            { x: W, y: 0 },
+            { x: W, y: H },
+            { x: 0, y: H }
+        ];
+        var nowFn = (window.performance && typeof window.performance.now === 'function')
+            ? function () { return window.performance.now(); }
+            : function () { return Date.now(); };
+        var rafFn = typeof window.requestAnimationFrame === 'function'
+            ? function (cb) { return window.requestAnimationFrame(cb); }
+            : function (cb) { return setTimeout(function () { cb(nowFn()); }, 16); };
+
+        return new Promise(function (resolve) {
+            var startTime = nowFn();
+
+            function tick(now) {
+                session.rafId = null;
+                if (session.cancelled || session.finished) {
+                    clearPageTurn(ui);
+                    resolve(false);
+                    return;
+                }
+
+                var rawT = Math.min(1, Math.max(0, (now - startTime) / durMs));
+                var u = rawT < 0.5
+                    ? 2 * rawT * rawT
+                    : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+                var theta = 0.68 + 0.16 * u;
+                var nx = Math.cos(theta);
+                var ny = Math.sin(theta);
+                var maxS = nx * W + ny * H;
+                var s = u * maxS * 1.04;
+
+                var evalFn = function (p) { return nx * p.x + ny * (H - p.y) - s; };
+                var remainPoly = clipPolygonHalfPlane(rect, evalFn, true);
+                oldLeaf.style.clipPath = remainPoly.length >= 3
+                    ? 'polygon(' + polyToCssPoints(remainPoly) + ')'
+                    : 'polygon(0 0, 0 0, 0 0)';
+
+                var peeledPoly = clipPolygonHalfPlane(rect, evalFn, false);
+                var tailOpacity = u > 0.78 ? Math.max(0, 1 - (u - 0.78) / 0.22) : 1;
+
+                if (peeledPoly.length >= 3) {
+                    var reflected = reflectPolygon(peeledPoly, nx, ny, s, H, 0.88);
+                    var creasePts = peeledPoly.filter(function (p) {
+                        return Math.abs(evalFn(p)) < 0.75;
+                    });
+                    var midX;
+                    var midY;
+                    if (creasePts.length >= 2) {
+                        midX = creasePts.reduce(function (acc, p) { return acc + p.x; }, 0) / creasePts.length;
+                        midY = creasePts.reduce(function (acc, p) { return acc + p.y; }, 0) / creasePts.length;
+                    } else {
+                        midX = Math.max(0, Math.min(W, s * nx * 0.5));
+                        midY = Math.max(0, Math.min(H, H - s * ny * 0.5));
+                    }
+
+                    var maxDepth = 24;
+                    reflected.forEach(function (r) {
+                        var d = nx * (r.x - midX) - ny * (r.y - midY);
+                        if (d > maxDepth) maxDepth = d;
+                    });
+
+                    flapGrad.setAttribute('x1', midX.toFixed(1));
+                    flapGrad.setAttribute('y1', midY.toFixed(1));
+                    flapGrad.setAttribute('x2', (midX + maxDepth * nx).toFixed(1));
+                    flapGrad.setAttribute('y2', (midY - maxDepth * ny).toFixed(1));
+
+                    underGrad.setAttribute('x1', midX.toFixed(1));
+                    underGrad.setAttribute('y1', midY.toFixed(1));
+                    underGrad.setAttribute('x2', (midX - 32 * nx).toFixed(1));
+                    underGrad.setAttribute('y2', (midY + 32 * ny).toFixed(1));
+
+                    var band = clipPolygonHalfPlane(peeledPoly, function (p) {
+                        return evalFn(p) + 32;
+                    }, true);
+                    underShadowPoly.setAttribute('points', band.length >= 3 ? polyToSvgPoints(band) : '');
+                    underShadowPoly.setAttribute('opacity', tailOpacity.toFixed(3));
+
+                    var shadowShift = reflected.map(function (r) {
+                        return { x: r.x + 9 * nx, y: r.y - 9 * ny };
+                    });
+                    flapShadowPoly.setAttribute('points', polyToSvgPoints(shadowShift));
+                    flapShadowPoly.setAttribute('opacity', tailOpacity.toFixed(3));
+
+                    flapPoly.setAttribute('points', polyToSvgPoints(reflected));
+                    flapPoly.setAttribute('opacity', tailOpacity.toFixed(3));
+                } else {
+                    underShadowPoly.setAttribute('points', '');
+                    flapShadowPoly.setAttribute('points', '');
+                    flapPoly.setAttribute('points', '');
+                }
+
+                if (rawT < 1) {
+                    session.rafId = rafFn(tick);
+                } else {
+                    clearPageTurn(ui);
+                    resolve(true);
+                }
+            }
+
+            session.rafId = rafFn(tick);
+        });
     }
 
     function clearScanTrail(ui) {
@@ -406,6 +634,64 @@
         if (slot - 1 >= 0) ui.cells[slot - 1].classList.add('is-trail-1');
         if (slot - 2 >= 0) ui.cells[slot - 2].classList.add('is-trail-2');
         if (slot - 3 >= 0) ui.cells[slot - 3].classList.add('is-trail-3');
+    }
+
+    function sweepFastPage(session, ui, pageNum, fromSlot, toSlot, targetGlobal, copy) {
+        if (fromSlot > toSlot) return Promise.resolve(true);
+        if (session.cancelled || session.finished) return Promise.resolve(false);
+        var pageBase = (pageNum - 1) * 100;
+        var nowFn = (window.performance && typeof window.performance.now === 'function')
+            ? function () { return window.performance.now(); }
+            : function () { return Date.now(); };
+        var rafFn = typeof window.requestAnimationFrame === 'function'
+            ? function (cb) { return window.requestAnimationFrame(cb); }
+            : function (cb) { return setTimeout(function () { cb(nowFn()); }, 16); };
+
+        return new Promise(function (resolve) {
+            var lastTime = nowFn();
+            var progress = 0;
+            var lastPainted = -1;
+            var holdingEnd = false;
+
+            function tick(now) {
+                session.rafId = null;
+                if (session.cancelled || session.finished) {
+                    resolve(false);
+                    return;
+                }
+                if (holdingEnd) {
+                    resolve(true);
+                    return;
+                }
+
+                var dt = Math.min(60, Math.max(0, now - lastTime));
+                lastTime = now;
+                var msPerCell = (FAST_CELL_BASE_MS * BASE_PACE_SCALE) / (session.speed || 1);
+                progress += dt / msPerCell;
+                var slot = Math.min(toSlot, fromSlot + Math.floor(progress));
+
+                if (slot !== lastPainted) {
+                    markScanCursor(ui, slot);
+                    ui.noteEl.textContent = copy.scanning(pageBase + slot + 1, targetGlobal);
+                    lastPainted = slot;
+                }
+
+                if (slot >= toSlot) {
+                    holdingEnd = true;
+                    session.rafId = rafFn(tick);
+                } else {
+                    session.rafId = rafFn(tick);
+                }
+            }
+
+            markScanCursor(ui, fromSlot);
+            ui.noteEl.textContent = copy.scanning(pageBase + fromSlot + 1, targetGlobal);
+            lastPainted = fromSlot;
+            if (fromSlot >= toSlot) {
+                holdingEnd = true;
+            }
+            session.rafId = rafFn(tick);
+        });
     }
 
     async function sweepSlots(session, ui, pageNum, fromSlot, toSlot, targetGlobal, copy, opts) {
@@ -520,6 +806,7 @@
             cancelled: false,
             finished: false,
             timers: [],
+            rafId: null,
             floatingEl: null,
             speed: 1,
             ui: ui
@@ -643,50 +930,58 @@
                         : copy.jump(prevGlobal, step.global_index);
 
                     if (prevGlobal === null) {
-                        // First lookup: flip through any prior pages from page 1, then scan down to start_index
+                        // First lookup: sweep every non-hit page 0->99 at 4x speed, curling from bottom-left
                         if (targetPage > 1) {
-                            for (var fp = 2; fp < targetPage; fp += 1) {
-                                ui.noteEl.textContent = copy.flipping(fp, step.global_index);
-                                if (!(await flipToPage(session, ui, trace, currentPage, fp, hitSlots, copy, 320))) return;
-                                currentPage = fp;
-                                markScanCursor(ui, Math.min(99, 25 + fp * 15));
-                                if (!(await sleep(session, 65))) return;
+                            for (var fp = 1; fp < targetPage; fp += 1) {
+                                if (!(await sweepFastPage(session, ui, fp, 0, 99, step.global_index, copy))) return;
+                                ui.noteEl.textContent = copy.flipping(fp + 1, step.global_index);
+                                if (!(await flipToPage(session, ui, trace, fp, fp + 1, hitSlots, copy, 280))) return;
+                                currentPage = fp + 1;
                             }
-                            ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
-                            if (!(await flipToPage(session, ui, trace, currentPage, targetPage, hitSlots, copy, 360))) return;
-                            currentPage = targetPage;
                         }
                         var initFrom = targetSlot > 32 ? Math.max(0, targetSlot - 28) : 0;
+                        if (initFrom > 0) {
+                            if (!(await sweepFastPage(
+                                session, ui, targetPage, 0, initFrom - 1, step.global_index, copy
+                            ))) return;
+                        }
                         if (!(await sweepSlots(
                             session, ui, targetPage, initFrom, targetSlot, step.global_index, copy,
                             { slowFinish: true }
                         ))) return;
                     } else {
-                        // Subsequent +384 jump: exit current page → flip intermediate real pages → count onto target cell
+                        // Subsequent +384 jump: finish current page to bottom-left (99) at 4x, curl through non-hit pages at 4x
                         if (currentPage === targetPage) {
                             if (!(await sweepSlots(
                                 session, ui, currentPage, currentSlot + 1, targetSlot, step.global_index, copy,
                                 { slowFinish: true }
                             ))) return;
                         } else {
-                            var exitEnd = Math.min(99, currentSlot + 8);
-                            if (currentSlot + 1 <= exitEnd) {
-                                if (!(await sweepSlots(
-                                    session, ui, currentPage, currentSlot + 1, exitEnd, step.global_index, copy,
-                                    { exitSweep: true }
+                            if (currentSlot + 1 <= 99) {
+                                if (!(await sweepFastPage(
+                                    session, ui, currentPage, currentSlot + 1, 99, step.global_index, copy
                                 ))) return;
                             }
-                            for (var p = currentPage + 1; p < targetPage; p += 1) {
-                                ui.noteEl.textContent = copy.flipping(p, step.global_index);
-                                if (!(await flipToPage(session, ui, trace, currentPage, p, hitSlots, copy, 320))) return;
-                                currentPage = p;
-                                markScanCursor(ui, 45);
-                                if (!(await sleep(session, 65))) return;
+                            while (currentPage < targetPage) {
+                                var nextP = currentPage + 1;
+                                ui.noteEl.textContent = copy.flipping(nextP, step.global_index);
+                                var flipDur = nextP === targetPage ? 300 : 280;
+                                if (!(await flipToPage(
+                                    session, ui, trace, currentPage, nextP, hitSlots, copy, flipDur
+                                ))) return;
+                                currentPage = nextP;
+                                if (currentPage < targetPage) {
+                                    if (!(await sweepFastPage(
+                                        session, ui, currentPage, 0, 99, step.global_index, copy
+                                    ))) return;
+                                }
                             }
-                            ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
-                            if (!(await flipToPage(session, ui, trace, currentPage, targetPage, hitSlots, copy, 360))) return;
-                            currentPage = targetPage;
                             var landFrom = Math.max(0, targetSlot - 15);
+                            if (landFrom > 0) {
+                                if (!(await sweepFastPage(
+                                    session, ui, targetPage, 0, landFrom - 1, step.global_index, copy
+                                ))) return;
+                            }
                             if (!(await sweepSlots(
                                 session, ui, targetPage, landFrom, targetSlot, step.global_index, copy,
                                 { slowFinish: true }
