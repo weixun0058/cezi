@@ -472,7 +472,7 @@
         });
         filter.appendChild(createSvgEl('feGaussianBlur', { stdDeviation: 6 }));
         var comp = createSvgEl('feComponentTransfer');
-        comp.appendChild(createSvgEl('feFuncA', { type: 'linear', slope: 0.34 }));
+        comp.appendChild(createSvgEl('feFuncA', { type: 'linear', slope: 0.24 }));
         filter.appendChild(comp);
         defs.appendChild(filter);
 
@@ -482,10 +482,10 @@
             x1: 0, y1: H, x2: W * 0.5, y2: H * 0.5
         });
         flapGrad.append(
-            createSvgEl('stop', { offset: '0%', 'stop-color': '#c7aa7a' }),
-            createSvgEl('stop', { offset: '22%', 'stop-color': '#fffef8' }),
-            createSvgEl('stop', { offset: '56%', 'stop-color': '#f3e3bf' }),
-            createSvgEl('stop', { offset: '100%', 'stop-color': '#dcc08c' })
+            createSvgEl('stop', { offset: '0%', 'stop-color': '#cbb896' }),
+            createSvgEl('stop', { offset: '28%', 'stop-color': '#ede0c4' }),
+            createSvgEl('stop', { offset: '68%', 'stop-color': '#e4d2b0' }),
+            createSvgEl('stop', { offset: '100%', 'stop-color': '#d6c199' })
         );
         defs.appendChild(flapGrad);
 
@@ -495,21 +495,22 @@
             x1: 0, y1: H, x2: 0, y2: H
         });
         underGrad.append(
-            createSvgEl('stop', { offset: '0%', 'stop-color': 'rgba(36, 16, 6, 0.38)' }),
-            createSvgEl('stop', { offset: '100%', 'stop-color': 'rgba(36, 16, 6, 0)' })
+            createSvgEl('stop', { offset: '0%', 'stop-color': 'rgba(48, 30, 14, 0.25)' }),
+            createSvgEl('stop', { offset: '100%', 'stop-color': 'rgba(48, 30, 14, 0)' })
         );
         defs.appendChild(underGrad);
         svg.appendChild(defs);
 
         var underShadowPoly = createSvgEl('polygon', { fill: 'url(#' + uid + 'under)' });
         var flapShadowPoly = createSvgEl('polygon', {
-            fill: 'rgba(36, 16, 6, 0.9)',
+            fill: 'rgba(48, 30, 14, 0.85)',
             filter: 'url(#' + uid + 'shadow)'
         });
         var flapPoly = createSvgEl('polygon', {
             fill: 'url(#' + uid + 'flap)',
-            stroke: '#b8915c',
-            'stroke-width': 0.9
+            stroke: '#baa37d',
+            'stroke-width': 0.7,
+            'stroke-opacity': 0.78
         });
         svg.append(underShadowPoly, flapShadowPoly, flapPoly);
         stage.append(oldLeaf, svg);
