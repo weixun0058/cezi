@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import re
 import sqlite3
@@ -73,6 +74,29 @@ def _resolve_request_lang() -> str:
     return DEFAULT_LANG
 
 
+_VERSIONED_ASSETS = (
+    "css/style.css",
+    "css/style_mobile.css",
+    "css/wise_oracle.css",
+    "js/oracle_matrix.js",
+    "js/main.js",
+    "js/ask_oracle_en.js",
+)
+
+
+def _compute_asset_version(static_dir: Path) -> str:
+    """Compute a short SHA-256 version token from core divination CSS/JS assets."""
+    digest = hashlib.sha256()
+    found = False
+    for rel_path in _VERSIONED_ASSETS:
+        asset_path = static_dir / rel_path
+        if asset_path.is_file():
+            digest.update(rel_path.encode("utf-8"))
+            digest.update(asset_path.read_bytes())
+            found = True
+    return digest.hexdigest()[:8] if found else "1"
+
+
 def create_app(test_config=None):
     app = Flask(
         __name__,
@@ -81,6 +105,7 @@ def create_app(test_config=None):
         static_folder=str(FRONTEND_ROOT / "static"),
         static_url_path="/static",
     )
+    app.jinja_env.globals["asset_v"] = _compute_asset_version(Path(app.static_folder))
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)

@@ -106,5 +106,9 @@ def test_divination_templates_wire_matrix_script_and_stage(client):
 
     zh_html = client.get("/zh-hant/divination").get_data(as_text=True)
     assert 'id="oracleMatrixStage"' in zh_html
+    assert "js/oracle_matrix.js?v=" in zh_html
+    assert "css/style.css?v=" in zh_html
     en_html = client.get("/ask-oracle").get_data(as_text=True)
     assert 'id="oracle-matrix-stage"' in en_html
+    assert "js/oracle_matrix.js?v=" in en_html
+    assert "css/wise_oracle.css?v=" in en_html

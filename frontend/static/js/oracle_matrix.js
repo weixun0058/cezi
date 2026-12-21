@@ -43,7 +43,8 @@
             punctFormula: '朱笔句读 · 断句点校',
             punctStep: function (mark, n, total) {
                 return '朱笔点校断句「' + mark + '」（' + n + '/' + total + '）';
-            }
+            },
+            leafBadge: function (n) { return '第 ' + n + ' 页'; }
         },
         'zh-hant': {
             title: '古籍字表 · 逐格查尋',
@@ -78,7 +79,8 @@
             punctFormula: '朱筆句讀 · 斷句點校',
             punctStep: function (mark, n, total) {
                 return '朱筆點校斷句「' + mark + '」（' + n + '/' + total + '）';
-            }
+            },
+            leafBadge: function (n) { return '第 ' + n + ' 頁'; }
         },
         en: {
             title: '12,700-Character Matrix · Cell-by-Cell Lookup',
@@ -113,7 +115,8 @@
             punctFormula: 'Classical Punctuation · 句讀',
             punctStep: function (mark, n, total) {
                 return 'Marking punctuation "' + mark + '" (' + n + '/' + total + ')';
-            }
+            },
+            leafBadge: function (n) { return 'Page ' + n; }
         }
     };
 
@@ -349,7 +352,7 @@
         }
     }
 
-    async function flipToPage(session, ui, trace, nextPage, hitSlots, copy, durationBase) {
+    async function flipToPage(session, ui, trace, fromPage, nextPage, hitSlots, copy, durationBase) {
         if (session.cancelled || session.finished) return false;
         clearPageTurn(ui);
         clearScanTrail(ui);
@@ -359,8 +362,15 @@
         oldGridClone.classList.add('om-turn-leaf-grid');
 
         var leaf = createEl('div', 'om-turn-leaf');
+        var front = createEl('div', 'om-turn-front');
+        var badge = createEl('span', 'om-turn-badge', copy.leafBadge(fromPage));
+        var curlEdge = createEl('div', 'om-turn-curl-edge');
         var sheen = createEl('div', 'om-turn-sheen');
-        leaf.append(oldGridClone, sheen);
+        front.append(oldGridClone, badge, curlEdge, sheen);
+
+        var back = createEl('div', 'om-turn-back');
+        back.appendChild(createEl('span', 'om-turn-back-mark', copy.leafBadge(fromPage)));
+        leaf.append(front, back);
 
         var underShadow = createEl('div', 'om-turn-under-shadow');
 
@@ -370,7 +380,7 @@
         void ui.pageEl.offsetWidth;
         ui.pageEl.classList.add('is-page-bump');
 
-        var durMs = Math.max(150, paceMs(session, durationBase || 200));
+        var durMs = Math.max(240, paceMs(session, durationBase || 320));
         leaf.style.animationDuration = durMs + 'ms';
         underShadow.style.animationDuration = durMs + 'ms';
 
@@ -379,7 +389,7 @@
         underShadow.classList.add('is-flipping');
         leaf.classList.add('is-flipping');
 
-        var ok = await rawSleep(session, durMs + 15);
+        var ok = await rawSleep(session, durMs + 20);
         clearPageTurn(ui);
         return ok;
     }
@@ -637,12 +647,13 @@
                         if (targetPage > 1) {
                             for (var fp = 2; fp < targetPage; fp += 1) {
                                 ui.noteEl.textContent = copy.flipping(fp, step.global_index);
-                                if (!(await flipToPage(session, ui, trace, fp, hitSlots, copy, 190))) return;
+                                if (!(await flipToPage(session, ui, trace, currentPage, fp, hitSlots, copy, 320))) return;
+                                currentPage = fp;
                                 markScanCursor(ui, Math.min(99, 25 + fp * 15));
-                                if (!(await sleep(session, 45))) return;
+                                if (!(await sleep(session, 65))) return;
                             }
                             ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
-                            if (!(await flipToPage(session, ui, trace, targetPage, hitSlots, copy, 220))) return;
+                            if (!(await flipToPage(session, ui, trace, currentPage, targetPage, hitSlots, copy, 360))) return;
                             currentPage = targetPage;
                         }
                         var initFrom = targetSlot > 32 ? Math.max(0, targetSlot - 28) : 0;
@@ -667,15 +678,14 @@
                             }
                             for (var p = currentPage + 1; p < targetPage; p += 1) {
                                 ui.noteEl.textContent = copy.flipping(p, step.global_index);
-                                if (!(await flipToPage(session, ui, trace, p, hitSlots, copy, 190))) return;
-                                // Brief brush sweep cue across newly revealed intermediate real page
-                                markScanCursor(ui, 34);
-                                if (!(await sleep(session, 40))) return;
-                                markScanCursor(ui, 78);
-                                if (!(await sleep(session, 40))) return;
+                                if (!(await flipToPage(session, ui, trace, currentPage, p, hitSlots, copy, 320))) return;
+                                currentPage = p;
+                                markScanCursor(ui, 45);
+                                if (!(await sleep(session, 65))) return;
                             }
                             ui.noteEl.textContent = copy.flipping(targetPage, step.global_index);
-                            if (!(await flipToPage(session, ui, trace, targetPage, hitSlots, copy, 220))) return;
+                            if (!(await flipToPage(session, ui, trace, currentPage, targetPage, hitSlots, copy, 360))) return;
+                            currentPage = targetPage;
                             var landFrom = Math.max(0, targetSlot - 15);
                             if (!(await sweepSlots(
                                 session, ui, targetPage, landFrom, targetSlot, step.global_index, copy,
