@@ -1,7 +1,7 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 2.6
+- **当前版本：** 2.7
 - **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.9-sign-funnel-polish`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
@@ -45,10 +45,10 @@
 
 | ID | 任务 | 负责方 | 优先级 | 状态 | 预期效果与验收标准 |
 | --- | --- | --- | --- | --- | --- |
-| DIST-001 | 补齐 GitHub 仓库主页（`weixun0058/cezi`）官网链接 `https://getwiseoracle.com`、英文简介与主题标签 | 站长（AI 已拟文案） | P0 | 进行中 | GitHub API 实测官网链接与英文简介均已生效；仅差补齐 Topics 主题标签（输入后需回车确认再点保存） |
+| DIST-001 | 补齐 GitHub 仓库主页（`weixun0058/cezi`）官网链接 `https://getwiseoracle.com`、英文简介与主题标签 | 站长（AI 已拟文案） | P0 | 已完成 | GitHub API 实测 `homepage=https://getwiseoracle.com` 与英文 `description` 均已生效（`topics` 当前为空，属可选锦上添花项，不再重复催办） |
 | DIST-002 | 准备并发布 2 套真实故事分享帖（基于《Why I Turned an Old Chinese Oracle Book Into a Website》）：<br>1. 开发者向（`r/SideProject` / Indie Hackers / Show HN）<br>2. 文化向（`r/ChineseLanguage` / `r/iching` / `r/taoism`） | AI 已拟稿 → 站长审校并发布 | P0 | 待站长发布 | 发出至少 2 个未被删帖的真实分享帖；零基础教程与英文成稿见 [零基础破 0 外链实操手册](../operations/backlink-outreach-beginner-guide.md) |
 | DIST-003 | 提交 2–3 个免费产品目录（Product Hunt、AlternativeTo 等），附带 1200×630 分享预览图与非预测定位说明 | AI 拟资料 → 站长提交 | P1 | 待开始 | 至少完成 1 个目录页面公开上线并带官网链接 |
-| DIST-004 | 将精选文章（如 *Why I Turned...* 或 *What Is Zhuge Shensuan*）改写摘要版发到 Medium / Substack，末尾带原文链接 | AI 拟稿 → 站长发布 | P2 | 待开始 | 公开文章页面可访问，含明确回到 `getwiseoracle.com` 的原文链接 |
+| DIST-004 | 将精选文章（如 *Why I Turned...* 或 *What Is Zhuge Shensuan*）改写摘要版发到 Medium / Substack，末尾带原文链接 | AI 拟稿 → 站长发布 | P2 | 进行中 | 2019 年老号 `@weixun0058` 已完善简介并成功导入首篇 *Why I Turned an Old Chinese Oracle Book Into a Website* 草稿，待点 `Publish` 后核验公网链接（第二篇建议隔 2–3 天再导） |
 | DIST-005 | 制作 3–5 张 Pinterest 竖版文化图文卡片（指向求签页、黄历页、文章页） | AI 出图/文案 → 站长发布 | P2 | 待开始 | 完成首批图文发布，记录 30 天后的外链与点击变化 |
 
 ### 招式二：盘活 384 支精校签文与 2027 吉日专题页（页面池杠杆最高）
@@ -74,7 +74,7 @@
 | CONT-006 | *The 12,700-Character Matrix Behind Zhuge Shensuan (Origin & Stride-384 Research)* | 基于 `docs/research/zhuge-origin-research.md` 改写官网旗舰考据长文，并拆出 `r/iching` 与极客社区讨论帖（待 Reddit 养号达标后发）→ 链向 `/ask-oracle` 与 `/oracle-signs/24` | P1 | 待开始 | 原创长文已上传公网 HTTP 200，且完成社区合规版草稿供站长发布 |
 | CONT-007 | *Confusing Chinese Almanac Terms Explained (解除, 破土 vs 动土, 沐浴 & More)* | 分两步推进：① **先考据写稿讨论**：基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐一考据暂隐藏的 **19 个黄历古语**及 `破土 vs 动土`、`馀事勿取`、`入宅 vs 移徙` 等易误译词，产出官网长文与 `r/ChineseLanguage` / `r/taoism` 探讨帖 → 链向 `/daily-almanac` 与 `/auspicious-dates-2027`；② **后择优回填产品**：考据成熟且核对合规边界（如 `求嗣`/`分居` 仍保持隐藏、不做消灾承诺）后，再决定哪些术语补回英文黄历前端释义 | P1 | 待开始 | 19 个暂隐藏词完成考据记录、原创长文公网 HTTP 200 且备好社区讨论稿；前端词表仅在站长拍板后选择性更新 |
 | CONT-008 | *Why "Seven Killings," "Hurting Officer," and "Goat Blade" Aren't Bad Words in BaZi* | 基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐步考据八字神煞（羊刃、驿马、华盖、桃花、天乙贵人、文昌、魁罡、空亡）与十神（七杀、伤官、枭神）的文化隐喻，产出“去恐吓、理性科普”官网长文与社区探讨帖 → 链向 `/birth-chart-reading` | P2 | 待开始 | 原创长文公网 HTTP 200，非确定性预测口径，备好社区讨论稿 |
-| CONT-009 | *When to Pray to Tai Sui in 2027 (Year of the Fire Goat)* | 承接已冲至谷歌 #4.0 的自然机会词 `when to pray tai sui 2027` → 链向 `/daily-almanac`、`/auspicious-dates-2027`、`/birth-chart-reading`、`/oracle-signs` 与 `/ask-oracle` | P0 | 待站长发布 | 本地稿 [when-to-pray-tai-sui-2027-year-of-the-fire-goat.md](../../outputs/when-to-pray-tai-sui-2027-year-of-the-fire-goat.md) 已完成引擎逐日核验（含立春 2/4、正月初一 2/6、11 个双宜祈福祭祀日及年底谢太岁窗口），`parse_article_text` 校验通过，待站长从 `/165131` 一键上传 |
+| CONT-009 | *When to Pray to Tai Sui in 2027 (Year of the Fire Goat)* | 承接已冲至谷歌 #4.0 的自然机会词 `when to pray tai sui 2027` → 链向 `/daily-almanac`、`/auspicious-dates-2027`、`/birth-chart-reading`、`/oracle-signs` 与 `/ask-oracle` | P0 | 已完成 | 站长已上传发布；公网 `/articles/when-to-pray-tai-sui-2027-year-of-the-fire-goat` 实测 HTTP 200，`/sitemap.xml` 已增至 **795 个唯一 URL** |
 
 ### 招式四：产品留存小闭环与阶段复盘
 
@@ -137,3 +137,4 @@
 | 2026-12-21 | RET-004（v2.4 左下角纸面卷曲与 4× 扫格） | 依站长反馈上线 `4.2.7-matrix-curl`：① 移除硬壳式 3D `rotateY` 翻页，改为从左下角掀起的软纸卷曲翻页（`requestAnimationFrame` 实时半平面裁切 + 竹纸反面高光折角与双层阴影）；② 未命中页与命后余格按正常 4 倍速完整扫格（`0→99` 直至左下角再卷翻），命中页维持原有节奏与减速停格 | 提交 `7fe5edb`；76 项语法与契约测试全过；公网 `?v=` 自动刷新为新哈希且 JS/CSS 标记全通 | 站长普通刷新复测左下角卷曲与非命中页 4 倍速节奏（并待确认是否清理 `4.1.6–4.2.4` 旧镜像） |
 | 2026-12-21 | RET-004（v2.5 哑光古纸质感） | 依站长反馈“受光亮脊有点出戏”上线 `4.2.8-matrix-matte-paper`：去掉折角亮白高光（`#fffef8`），改为朴素哑光的陈年竹纸/宣纸渐变（`#cbb896 → #ede0c4 → #e4d2b0 → #d6c199`），同时柔化折痕与投影透明度 | 提交 `cb898d9`；76 项语法与契约测试全过；公网 `?v=` 自动刷新为新哈希且验证 `#ede0c4` 在线、`#fffef8` 已移除 | 站长普通刷新感受古纸质感；服务器余 **5.1 GB**（74%），待确认后清理早期旧镜像 |
 | 2026-12-24 | 第 4 天破冰复盘、CONT-009、4.2.9 | 上线后仅 4 天自然搜索破冰：站长后台实测近 7 天 Google **9 点击 / 312 展示 / 均排 7.9 / 点击率 2.88%**（其中 7 次点击落在 `/zh-hant/signs/<N>`、1 次 `/oracle-signs`，`chinese yes no oracle` 从 #75.7 升至 #10.0，新机会词 `when to pray tai sui 2027` 排 #4.0；真实浏览器 59 访问 / 75 浏览，求签 12 / 黄历 0 / 八字 0）。同批完成：① 起草并核验 `CONT-009` 2027 太岁英文科普文；② 上线 `4.2.9-sign-funnel-polish`（384 支签文繁/英详情页新增按需加载「古籍翻书查字」预览与黄历/八字/2027 吉日转化入口，修复统计页顶部「最受关注页面」长路径溢出截断） | 提交 `2b4198d`；116 项定向测试与 `parse_article_text` 全过；公网 `/readyz`、繁/英签文页、新版 JS/CSS 全部验证通过 | 站长在 `/165131` 上传 `CONT-009`；顺手补齐 GitHub Topics 与 Medium 一键导入 2 篇；服务器余 **4.7 GB**（76%），待确认清理旧镜像 |
+| 2026-12-24 | CONT-009、DIST-001、DIST-004 | 核验线上实时状态并补登台账：① `CONT-009` 站长已上传完毕，公网 HTTP 200 且站点地图扩至 **795 个唯一 URL**，已标 `已完成`；② `DIST-001` GitHub 官网链接与英文简介早已生效，已标 `已完成`（`topics` 仅作可选备注不再重复提醒）；③ `DIST-004` Medium 7 年老号 `@weixun0058` 已导入首篇草稿，标 `进行中` | 公网 `/articles/when-to-pray-tai-sui-2027-year-of-the-fire-goat` = 200；`/sitemap.xml` = 795；GitHub API 核验一致 | 点 `Publish` 发布 Medium 首篇并回传链接；服务器旧镜像清理仍待站长明确同意 |
