@@ -119,6 +119,37 @@ def test_traditional_chinese_sign_detail_pages_render_traditional_content(client
     assert "/zh-hant/signs" in hrefs
 
 
+def test_sign_detail_pages_wire_lazy_matrix_preview_and_tool_funnel(client):
+    zh_html = client.get("/zh-hant/signs/27").get_data(as_text=True)
+    zh_soup = BeautifulSoup(zh_html, "html.parser")
+    zh_btn = zh_soup.find(id="sign-matrix-demo-btn")
+    assert zh_btn is not None
+    assert zh_btn["data-sign-number"] == "27"
+    assert zh_btn["data-lang"] == "zh-hant"
+    assert zh_soup.find(id="sign-matrix-stage") is not None
+    assert "js/oracle_matrix.js?v=" in zh_html
+    assert "js/sign_detail_matrix.js?v=" in zh_html
+    zh_hrefs = {a.get("href") for a in zh_soup.find_all("a")}
+    assert {"/zh-hant/divination", "/zh-hant/almanac", "/zh-hant/bazi"}.issubset(zh_hrefs)
+
+    en_html = client.get("/oracle-signs/27").get_data(as_text=True)
+    en_soup = BeautifulSoup(en_html, "html.parser")
+    en_btn = en_soup.find(id="sign-matrix-demo-btn")
+    assert en_btn is not None
+    assert en_btn["data-sign-number"] == "27"
+    assert en_btn["data-lang"] == "en"
+    assert en_soup.find(id="sign-matrix-stage") is not None
+    assert "js/oracle_matrix.js?v=" in en_html
+    assert "js/sign_detail_matrix.js?v=" in en_html
+    en_hrefs = {a.get("href") for a in en_soup.find_all("a")}
+    assert {
+        "/ask-oracle",
+        "/daily-almanac",
+        "/auspicious-dates-2027",
+        "/birth-chart-reading",
+    }.issubset(en_hrefs)
+
+
 @pytest.mark.parametrize(
     "path",
     [

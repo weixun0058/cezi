@@ -1014,6 +1014,46 @@ a:hover { border-bottom-color: var(--wo-accent); }
     margin: 0.2rem 0;
 }
 
+.en-sign-matrix-box {
+    margin-top: 1rem;
+    padding: 0.95rem 1.15rem;
+    border: 1px dashed var(--wo-border);
+    border-radius: var(--wo-radius);
+    background: var(--wo-surface-alt);
+}
+
+.en-sign-matrix-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+}
+
+.en-sign-matrix-note {
+    margin: 0;
+    flex: 1 1 260px;
+    font-size: 0.95rem;
+    color: var(--wo-text-soft);
+    line-height: 1.55;
+}
+
+.en-sign-matrix-btn {
+    white-space: nowrap;
+}
+
+.en-sign-matrix-stage {
+    margin-top: 1rem;
+}
+
+.en-signs-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin-bottom: 0;
+}
+
 .en-sign-overview {
     margin-bottom: 2rem;
 }

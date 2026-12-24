@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow,noarchive">
     <title>网站统计 · Get Wise Oracle</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_admin.css', v=asset_v) }}">
 </head>
 <body>
 <main id="analytics-app" class="analytics-shell"
@@ -54,7 +54,7 @@
                 <p>真实浏览器访问</p><strong id="metric-real-visits">—</strong>
                 <span id="metric-real-pageviews">去爬虫浏览（抽样）</span>
             </article>
-            <article class="metric-card">
+            <article class="metric-card metric-card-path">
                 <p>最受关注页面</p><strong id="metric-top-page">—</strong>
                 <span id="metric-top-page-count">—</span>
             </article>
@@ -139,6 +139,6 @@
         </section>
     </section>
 </main>
-<script src="{{ url_for('static', filename='js/analytics_admin.js') }}"></script>
+<script src="{{ url_for('static', filename='js/analytics_admin.js', v=asset_v) }}"></script>
 </body>
 </html>

@@ -26,6 +26,13 @@
             <p>{{ line }}</p>
             {% endfor %}
         </blockquote>
+        <div class="en-sign-matrix-box">
+            <div class="en-sign-matrix-row">
+                <p class="en-sign-matrix-note">In the original 12,700-character woodblock matrix, this verse is uncovered one character at a time via a fixed <code>+384</code> stride.</p>
+                <button type="button" id="sign-matrix-demo-btn" class="en-btn en-btn-secondary en-sign-matrix-btn" data-sign-number="{{ sign.sign_number }}" data-lang="en">Watch Sign #{{ sign.sign_number }} Matrix Lookup</button>
+            </div>
+            <div id="sign-matrix-stage" class="en-sign-matrix-stage" hidden></div>
+        </div>
     </section>
 
     <section class="en-sign-overview">
@@ -64,15 +71,17 @@
     </section>
 
     <section class="en-sign-cta">
-        <h2>Holding a Question of Your Own?</h2>
+        <h2>Want to Experience the 12,700-Character Book Lookup?</h2>
         <p>
-            Pause, keep one question quietly in mind, and offer three spontaneous words or
-            numbers to draw your own sign from the 384 verses.
+            Pause, hold one question quietly in mind, and offer three spontaneous words or
+            numbers to watch your sign emerge page by page from the classical matrix.
         </p>
         <p class="en-signs-cta-row">
-            <a href="/ask-oracle" class="en-btn">Ask the Oracle</a>
+            <a href="/ask-oracle" class="en-btn">Ask the Oracle (Interactive Lookup)</a>
             <a href="/daily-almanac" class="en-signs-lang-link">Daily Chinese Almanac →</a>
-            <a href="/articles" class="en-signs-lang-link">Cultural Articles →</a>
+            <a href="/auspicious-dates-2027" class="en-signs-lang-link">2027 Auspicious Dates →</a>
+            <a href="/birth-chart-reading" class="en-signs-lang-link">BaZi Birth Chart →</a>
+            <a href="/zh-hant/signs/{{ sign.sign_number }}" class="en-signs-lang-link">繁體第 {{ sign.sign_number }} 籤 →</a>
         </p>
     </section>
 
@@ -90,4 +99,9 @@
         {% endif %}
     </nav>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='js/oracle_matrix.js', v=asset_v) }}"></script>
+<script defer src="{{ url_for('static', filename='js/sign_detail_matrix.js', v=asset_v) }}"></script>
 {% endblock %}

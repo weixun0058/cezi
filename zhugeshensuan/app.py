@@ -78,7 +78,9 @@ _VERSIONED_ASSETS = (
     "css/style.css",
     "css/style_mobile.css",
     "css/wise_oracle.css",
+    "css/analytics_admin.css",
     "js/oracle_matrix.js",
+    "js/sign_detail_matrix.js",
     "js/main.js",
     "js/ask_oracle_en.js",
 )

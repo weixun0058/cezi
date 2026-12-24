@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% include 'partials/seo_head.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/wise_oracle.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/wise_oracle.css', v=asset_v) }}">
 </head>
 <body>
     <a class="en-skip-link" href="#main-content">跳至主要內容</a>
@@ -42,6 +42,13 @@
                 <blockquote class="en-sign-verse">
                     <p>{{ sign.sign_text }}</p>
                 </blockquote>
+                <div class="en-sign-matrix-box">
+                    <div class="en-sign-matrix-row">
+                        <p class="en-sign-matrix-note">這支籤原本藏在 12,700 字古籍字表中，依固定 <code>+384</code> 步長逐頁翻找而出。</p>
+                        <button type="button" id="sign-matrix-demo-btn" class="en-btn en-btn-secondary en-sign-matrix-btn" data-sign-number="{{ sign.sign_number }}" data-lang="zh-hant">演示第 {{ sign.sign_number }} 籤古籍翻書查字</button>
+                    </div>
+                    <div id="sign-matrix-stage" class="en-sign-matrix-stage" hidden></div>
+                </div>
             </section>
 
             <section class="en-sign-overview">
@@ -80,11 +87,12 @@
             </section>
 
             <section class="en-sign-cta">
-                <h2>心中自有疑問？</h2>
-                <p>靜心默念一事，以三字起籤，從 384 支傳統籤詩中尋得一則屬於當下的省思線索。</p>
+                <h2>想親自體驗 12,700 字古籍翻書查字？</h2>
+                <p>靜心默念一事，以三字起籤，看系統依古法在仿古字表中一格格翻找出屬於你當下的籤詩。</p>
                 <p class="en-signs-cta-row">
-                    <a href="/zh-hant/divination" class="en-btn">前往三字起籤</a>
-                    <a href="/zh-hant/almanac" class="en-signs-lang-link">查看今日黃曆 →</a>
+                    <a href="/zh-hant/divination" class="en-btn">親自三字起籤（體驗古籍翻書查字）</a>
+                    <a href="/zh-hant/almanac" class="en-signs-lang-link">查看今日黃曆宜忌 →</a>
+                    <a href="/zh-hant/bazi" class="en-signs-lang-link">免費八字文化解讀 →</a>
                     <a href="/oracle-signs/{{ sign.sign_number }}" class="en-signs-lang-link">English Sign #{{ sign.sign_number }} →</a>
                 </p>
             </section>
@@ -120,6 +128,8 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/lang/lang_switcher.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/lang/lang_switcher.js', v=asset_v) }}"></script>
+    <script defer src="{{ url_for('static', filename='js/oracle_matrix.js', v=asset_v) }}"></script>
+    <script defer src="{{ url_for('static', filename='js/sign_detail_matrix.js', v=asset_v) }}"></script>
 </body>
 </html>
