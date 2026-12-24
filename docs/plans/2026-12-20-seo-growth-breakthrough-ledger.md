@@ -1,8 +1,8 @@
 # 流量破局四招专项台账
 
 - **建立日期：** 2026-12-20
-- **当前版本：** 2.5
-- **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.8-matrix-matte-paper`）
+- **当前版本：** 2.6
+- **对应站点：** `https://getwiseoracle.com`（线上镜像 `4.2.9-sign-funnel-polish`）
 - **定位说明：** 本文档是 [项目后续工作主台账](2026-07-15-project-completion-master-ledger.md)（工程基建与上线验收）之后的**增长破局专项台账**，专门追踪“从 0 外链、13 个页面、零自然点击”到“建立真实搜索与社区流量”的四招落地进度。原主台账保持不变，不与本文冲突。
 
 ---
@@ -74,6 +74,7 @@
 | CONT-006 | *The 12,700-Character Matrix Behind Zhuge Shensuan (Origin & Stride-384 Research)* | 基于 `docs/research/zhuge-origin-research.md` 改写官网旗舰考据长文，并拆出 `r/iching` 与极客社区讨论帖（待 Reddit 养号达标后发）→ 链向 `/ask-oracle` 与 `/oracle-signs/24` | P1 | 待开始 | 原创长文已上传公网 HTTP 200，且完成社区合规版草稿供站长发布 |
 | CONT-007 | *Confusing Chinese Almanac Terms Explained (解除, 破土 vs 动土, 沐浴 & More)* | 分两步推进：① **先考据写稿讨论**：基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐一考据暂隐藏的 **19 个黄历古语**及 `破土 vs 动土`、`馀事勿取`、`入宅 vs 移徙` 等易误译词，产出官网长文与 `r/ChineseLanguage` / `r/taoism` 探讨帖 → 链向 `/daily-almanac` 与 `/auspicious-dates-2027`；② **后择优回填产品**：考据成熟且核对合规边界（如 `求嗣`/`分居` 仍保持隐藏、不做消灾承诺）后，再决定哪些术语补回英文黄历前端释义 | P1 | 待开始 | 19 个暂隐藏词完成考据记录、原创长文公网 HTTP 200 且备好社区讨论稿；前端词表仅在站长拍板后选择性更新 |
 | CONT-008 | *Why "Seven Killings," "Hurting Officer," and "Goat Blade" Aren't Bad Words in BaZi* | 基于 [黄历与八字术语考据备忘录](../research/almanac-and-bazi-terminology-notes.md) 逐步考据八字神煞（羊刃、驿马、华盖、桃花、天乙贵人、文昌、魁罡、空亡）与十神（七杀、伤官、枭神）的文化隐喻，产出“去恐吓、理性科普”官网长文与社区探讨帖 → 链向 `/birth-chart-reading` | P2 | 待开始 | 原创长文公网 HTTP 200，非确定性预测口径，备好社区讨论稿 |
+| CONT-009 | *When to Pray to Tai Sui in 2027 (Year of the Fire Goat)* | 承接已冲至谷歌 #4.0 的自然机会词 `when to pray tai sui 2027` → 链向 `/daily-almanac`、`/auspicious-dates-2027`、`/birth-chart-reading`、`/oracle-signs` 与 `/ask-oracle` | P0 | 待站长发布 | 本地稿 [when-to-pray-tai-sui-2027-year-of-the-fire-goat.md](../../outputs/when-to-pray-tai-sui-2027-year-of-the-fire-goat.md) 已完成引擎逐日核验（含立春 2/4、正月初一 2/6、11 个双宜祈福祭祀日及年底谢太岁窗口），`parse_article_text` 校验通过，待站长从 `/165131` 一键上传 |
 
 ### 招式四：产品留存小闭环与阶段复盘
 
@@ -135,3 +136,4 @@
 | 2026-12-21 | RET-004（v2.3 防缓存与双面 3D 翻页） | 依站长反馈“没看见翻页效果”排查出两项根因并上线 `4.2.6-matrix-pageflip-v2`：① 为求签页 CSS/JS 增加启动内容哈希 `?v=` 参数，穿透浏览器与 Cloudflare 4 小时缓存；② 升级为双面 3D 线装书翻页（`overflow: visible` 允许纸角立体掀起、`preserve-3d` 纸面/竹纸背面、卷边高光、红底页码角标、暗影扫过与右侧四线书脊，时长加至 `640–720ms`） | 提交 `59479c1`；92 项检查与定向测试全过；公网实测繁/简/英页面均带 `?v=` 且新 URL 内容验证通过 | 站长普通刷新即可体验新版明显翻页效果（后续待确认是否清理更早旧镜像） |
 | 2026-12-21 | RET-004（v2.4 左下角纸面卷曲与 4× 扫格） | 依站长反馈上线 `4.2.7-matrix-curl`：① 移除硬壳式 3D `rotateY` 翻页，改为从左下角掀起的软纸卷曲翻页（`requestAnimationFrame` 实时半平面裁切 + 竹纸反面高光折角与双层阴影）；② 未命中页与命后余格按正常 4 倍速完整扫格（`0→99` 直至左下角再卷翻），命中页维持原有节奏与减速停格 | 提交 `7fe5edb`；76 项语法与契约测试全过；公网 `?v=` 自动刷新为新哈希且 JS/CSS 标记全通 | 站长普通刷新复测左下角卷曲与非命中页 4 倍速节奏（并待确认是否清理 `4.1.6–4.2.4` 旧镜像） |
 | 2026-12-21 | RET-004（v2.5 哑光古纸质感） | 依站长反馈“受光亮脊有点出戏”上线 `4.2.8-matrix-matte-paper`：去掉折角亮白高光（`#fffef8`），改为朴素哑光的陈年竹纸/宣纸渐变（`#cbb896 → #ede0c4 → #e4d2b0 → #d6c199`），同时柔化折痕与投影透明度 | 提交 `cb898d9`；76 项语法与契约测试全过；公网 `?v=` 自动刷新为新哈希且验证 `#ede0c4` 在线、`#fffef8` 已移除 | 站长普通刷新感受古纸质感；服务器余 **5.1 GB**（74%），待确认后清理早期旧镜像 |
+| 2026-12-24 | 第 4 天破冰复盘、CONT-009、4.2.9 | 上线后仅 4 天自然搜索破冰：站长后台实测近 7 天 Google **9 点击 / 312 展示 / 均排 7.9 / 点击率 2.88%**（其中 7 次点击落在 `/zh-hant/signs/<N>`、1 次 `/oracle-signs`，`chinese yes no oracle` 从 #75.7 升至 #10.0，新机会词 `when to pray tai sui 2027` 排 #4.0；真实浏览器 59 访问 / 75 浏览，求签 12 / 黄历 0 / 八字 0）。同批完成：① 起草并核验 `CONT-009` 2027 太岁英文科普文；② 上线 `4.2.9-sign-funnel-polish`（384 支签文繁/英详情页新增按需加载「古籍翻书查字」预览与黄历/八字/2027 吉日转化入口，修复统计页顶部「最受关注页面」长路径溢出截断） | 提交 `2b4198d`；116 项定向测试与 `parse_article_text` 全过；公网 `/readyz`、繁/英签文页、新版 JS/CSS 全部验证通过 | 站长在 `/165131` 上传 `CONT-009`；顺手补齐 GitHub Topics 与 Medium 一键导入 2 篇；服务器余 **4.7 GB**（76%），待确认清理旧镜像 |
